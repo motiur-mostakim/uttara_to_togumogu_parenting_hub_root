@@ -1,0 +1,6 @@
+{
+  "name": "Uttara North to ToguMogu 3D Route Guide",
+  "description": "Interactive 3D Dhaka street route guide with Bangla and English voice navigation from Uttara North Metro Station to ToguMogu Parenting Hub (Sector 12, Sonargaon Janapath Road).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
