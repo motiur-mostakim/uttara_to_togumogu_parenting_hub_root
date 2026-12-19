@@ -100,19 +100,19 @@ export const FullRouteMapModal: React.FC<FullRouteMapModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Google Maps Uttara North to ToguMogu Visual Route Guide"
     >
-      <div className="w-full max-w-5xl max-h-[90vh] bg-[#141922] border border-white/15 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <div className="w-full max-w-5xl max-h-[92dvh] bg-[#141922] border border-white/15 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-white/10">
-          <div>
-            <h2 className="text-base sm:text-lg font-bold text-white leading-snug">
+        <div className="flex items-start sm:items-center justify-between gap-3 px-3.5 py-3 sm:px-5 sm:py-4 border-b border-white/10 shrink-0">
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-lg font-bold text-white leading-snug">
               গুগল ম্যাপস রুট — উত্তরা উত্তর → গোল চত্বর → খালপাড় মোড় → হংকং সেন্টার → ইউটার্ন → বেঙ্গল এজেন্সীজ → টগুমগু হাব
             </h2>
-            <p className="text-xs text-slate-300 mt-0.5 font-mono-num">
+            <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5 font-mono-num break-words">
               {START_COORDS.lat.toFixed(4)}°N, {START_COORDS.lng.toFixed(4)}°E → {DEST_COORDS.lat.toFixed(4)}°N,{' '}
               {DEST_COORDS.lng.toFixed(4)}°E · হাউজ ৯, সোনারগাঁও জনপথ রোড, সেক্টর ১২ · {formatBengaliNumber(TOTAL_ROUTE_KM)} কিমি
             </p>
@@ -120,7 +120,7 @@ export const FullRouteMapModal: React.FC<FullRouteMapModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
             aria-label="ম্যাপ বন্ধ করুন"
           >
             <X className="w-5 h-5" />
@@ -130,7 +130,7 @@ export const FullRouteMapModal: React.FC<FullRouteMapModalProps> = ({
         {/* Body: Real Google Maps Geometry SVG + Turn-by-Turn Steps */}
         <div className="grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-0 overflow-y-auto">
           {/* Left: Accurate Uttara Google Maps Geometry */}
-          <div className="lg:col-span-7 p-4 bg-[#0f141c] flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-white/10">
+          <div className="lg:col-span-7 p-3 sm:p-4 bg-[#0f141c] flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-white/10">
             <div className="relative rounded-xl overflow-hidden border border-white/10 bg-[#1a2230]">
               <svg viewBox="0 0 600 420" className="w-full h-auto block">
                 <rect x="0" y="0" width="600" height="420" fill="#18212e" />
@@ -341,8 +341,8 @@ export const FullRouteMapModal: React.FC<FullRouteMapModalProps> = ({
             </div>
 
             {/* Quick Vehicle Info & Jump to Full Building CTA */}
-            <div className="mt-3 p-3 rounded-xl bg-white/5 border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="text-slate-200 flex-1 min-w-[200px]">
+            <div className="mt-3 p-2.5 sm:p-3 rounded-xl bg-white/5 border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="text-slate-200 flex-1 min-w-0">
                 <span className="font-semibold text-white">
                   {vehicle.nameBn} ({vehicle.nameEn}):
                 </span>{' '}
@@ -355,7 +355,7 @@ export const FullRouteMapModal: React.FC<FullRouteMapModalProps> = ({
                   onPreviewBuilding();
                   onClose();
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Building2 className="w-3.5 h-3.5" />
                 <span>টগুমগু বিল্ডিং ও ভেতর দেখুন</span>
@@ -364,7 +364,7 @@ export const FullRouteMapModal: React.FC<FullRouteMapModalProps> = ({
           </div>
 
           {/* Right: Turn-by-Turn Google Maps Directions List */}
-          <div className="lg:col-span-5 p-4 flex flex-col gap-2 overflow-y-auto">
+          <div className="lg:col-span-5 p-3 sm:p-4 flex flex-col gap-2 lg:overflow-y-auto">
             <div className="text-xs font-semibold text-slate-400 px-1 pb-1">
               গুগল ম্যাপস টার্ন-বাই-টার্ন ধাপ (ক্লিক করে সরাসরি সেই মোড়ে যান)
             </div>

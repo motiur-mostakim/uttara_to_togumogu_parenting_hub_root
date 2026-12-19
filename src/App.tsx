@@ -1269,7 +1269,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-[#12161c]">
+    <div className="relative w-full h-dvh overflow-hidden bg-[#12161c]">
       {/* Full-Viewport 3D Dhaka Google Maps Route + ToguMogu Building & Interior */}
       <DhakaRouteCanvas
         vehicleType={vehicleType}
@@ -1305,9 +1305,9 @@ export default function App() {
 
       {/* GAME MODE FLOATING CLOSE-OVERTAKE COMBO TOAST */}
       {isGameMode && comboToast && !gameFinished && (
-        <div className="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-30">
-          <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-400 text-slate-950 font-extrabold text-sm shadow-2xl border border-amber-200">
-            <Flame className="w-4 h-4 text-red-600" />
+        <div className="pointer-events-none fixed top-24 left-3 sm:top-20 sm:left-1/2 sm:-translate-x-1/2 z-30">
+          <div className="flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-2xl border border-amber-200">
+            <Flame className="w-4 h-4 text-red-600 shrink-0" />
             <span>{comboToast}</span>
           </div>
         </div>
@@ -1315,8 +1315,8 @@ export default function App() {
 
       {/* GAME MODE FINISH LINE SCORECARD AT TOGUMOGU PARENTING HUB */}
       {isGameMode && gameFinished && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/55 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl bg-[#10151d]/96 border border-amber-400/40 shadow-2xl p-5 text-slate-100 space-y-4">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/55 backdrop-blur-sm p-3 sm:p-4">
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl bg-[#10151d]/96 border border-amber-400/40 shadow-2xl p-4 sm:p-5 text-slate-100 space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-xl bg-amber-400/20 border border-amber-300/45 flex items-center justify-center text-amber-300 shrink-0">
                 <Trophy className="w-6 h-6" />
@@ -1419,14 +1419,14 @@ export default function App() {
           <div
             className="pointer-events-none fixed z-20 transition-all duration-300 ease-out"
             style={{
-              left: `${anchor.x}%`,
-              top: `${anchor.y}%`,
+              left: `clamp(min(44vw, 172px), ${anchor.x}%, calc(100vw - min(44vw, 172px)))`,
+              top: `clamp(138px, ${anchor.y}%, calc(100dvh - 175px))`,
               transform: 'translate(-50%, -100%)',
             }}
           >
-            <div className="relative mb-3 max-w-[min(340px,84vw)]">
+            <div className="relative mb-2 sm:mb-3 max-w-[min(340px,84vw)]">
               <div
-                className={`rounded-2xl px-4 py-3 shadow-2xl border backdrop-blur-md ${
+                className={`rounded-2xl px-3 py-2 sm:px-4 sm:py-3 shadow-2xl border backdrop-blur-md ${
                   isPassenger
                     ? 'bg-white/95 text-slate-900 border-emerald-400/70'
                     : isStaff
@@ -1438,9 +1438,9 @@ export default function App() {
                     : 'bg-[#10151d]/95 text-white border-amber-400/60'
                 }`}
               >
-                <div className="flex items-center justify-between gap-3 mb-1">
+                <div className="flex items-center justify-between gap-2 sm:gap-3 mb-0.5 sm:mb-1">
                   <span
-                    className={`text-[11px] font-bold tracking-wide ${
+                    className={`text-[10px] sm:text-[11px] font-bold tracking-wide ${
                       isPassenger
                         ? 'text-emerald-700'
                         : isStaff
@@ -1460,7 +1460,7 @@ export default function App() {
                     </span>
                   )}
                 </div>
-                <div className="text-sm sm:text-base font-bold leading-snug">
+                <div className="text-[13px] sm:text-base font-bold leading-snug">
                   “{activeBubble.textBn}”
                 </div>
               </div>
@@ -1484,12 +1484,17 @@ export default function App() {
       })()}
 
       {/* TOP-RIGHT: Exact Image-Matched Route Strip + Circular Radar Minimap */}
-      <div className="pointer-events-none fixed top-3 right-3 z-20 flex flex-col items-end gap-2.5">
-        <div className="pointer-events-auto rounded-lg bg-[#161a20]/92 border border-white/15 px-3 py-1.5 shadow-lg text-right">
-          <div className="text-xs sm:text-sm font-semibold text-white whitespace-nowrap">
-            রুট: উত্তরা উত্তর → টগুমগু প্যারেন্টিং হাব | দূরত্ব: {formatBengaliNumber(TOTAL_ROUTE_KM)} কিমি
+      <div className="pointer-events-none fixed top-[max(0.5rem,env(safe-area-inset-top))] right-[max(0.5rem,env(safe-area-inset-right))] sm:top-3 sm:right-3 z-20 flex flex-col items-end gap-1.5 sm:gap-2.5 max-w-[calc(100vw-16px)]">
+        <div className="pointer-events-auto rounded-lg bg-[#161a20]/92 border border-white/15 px-2.5 py-1 sm:px-3 sm:py-1.5 shadow-lg text-right max-w-full">
+          <div className="text-[11px] sm:text-sm font-semibold text-white leading-tight sm:whitespace-nowrap">
+            <span className="sm:hidden">
+              উত্তরা উত্তর → টগুমগু হাব · {formatBengaliNumber(TOTAL_ROUTE_KM)} কিমি
+            </span>
+            <span className="hidden sm:inline">
+              রুট: উত্তরা উত্তর → টগুমগু প্যারেন্টিং হাব | দূরত্ব: {formatBengaliNumber(TOTAL_ROUTE_KM)} কিমি
+            </span>
           </div>
-          <div className="flex items-center justify-end gap-2 text-[11px] text-slate-300 mt-0.5 font-mono-num">
+          <div className="flex flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 sm:gap-2 text-[10px] sm:text-[11px] text-slate-300 mt-0.5 font-mono-num">
             <span>
               {hasArrivedAtHub
                 ? 'গন্তব্যে পৌঁছেছেন · হাউজ ৯'
@@ -1497,7 +1502,7 @@ export default function App() {
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              {hasArrivedAtHub ? 'সেক্টর ১২, উত্তরা' : `~${formatBengaliNumber(remainingMin)} মিনিট`}
+              {hasArrivedAtHub ? 'সেক্টর ১২, উত্তরা' : `~${formatBengaliNumber(remainingMin)} মি.`}
             </span>
             <span aria-hidden="true">·</span>
             <span className="text-amber-300">{activeVehicle.fareEstimateBn}</span>
@@ -1526,21 +1531,21 @@ export default function App() {
 
       {/* UNIFIED ADAPTIVE BOTTOM NAVIGATION DOCK + CLEAN POPOVER MENU */}
       {hudCollapsed ? (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30">
+        <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-30">
           <button
             type="button"
             onClick={() => setHudCollapsed(false)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#10151d]/90 backdrop-blur-md border border-white/15 shadow-xl text-xs font-semibold text-slate-100 hover:bg-[#161d28] transition-colors cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#10151d]/90 backdrop-blur-md border border-white/15 shadow-xl text-xs font-semibold text-slate-100 hover:bg-[#161d28] transition-colors cursor-pointer whitespace-nowrap"
           >
             <ChevronUp className="w-4 h-4 text-emerald-400" />
             <span>কন্ট্রোল দেখান</span>
           </button>
         </div>
       ) : (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[min(700px,94vw)] flex flex-col items-center gap-2.5">
+        <div className="fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] sm:bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100vw-16px)] sm:w-[min(700px,94vw)] flex flex-col items-center gap-2 sm:gap-2.5">
           {/* PROGRESSIVE DISCLOSURE POPOVER MENU (Vehicles, Camera, Speed, Voice, Map & Shortcuts) */}
           {menuOpen && (
-            <div className="w-[min(480px,94vw)] self-end rounded-2xl bg-[#10151d]/95 backdrop-blur-xl border border-white/14 shadow-2xl p-4 space-y-4 text-slate-100">
+            <div className="w-full sm:w-[min(480px,94vw)] max-h-[58dvh] overflow-y-auto self-end rounded-2xl bg-[#10151d]/95 backdrop-blur-xl border border-white/14 shadow-2xl p-3.5 sm:p-4 space-y-3.5 sm:space-y-4 text-slate-100">
               <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
                 <div>
                   <div className="text-sm font-semibold text-white">কন্ট্রোল ও সেটিংস</div>
@@ -1565,7 +1570,7 @@ export default function App() {
                     <span>বাহন নির্বাচন</span>
                     <span className="text-slate-300 font-medium">{activeVehicle.fareEstimateBn}</span>
                   </div>
-                  <div className="grid grid-cols-5 gap-1 bg-black/40 p-1 rounded-xl">
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-1 bg-black/40 p-1 rounded-xl">
                     {(['rickshaw', 'leguna', 'cng', 'car', 'bus'] as VehicleType[]).map((vKey) => {
                       const v = VEHICLES[vKey];
                       const active = vehicleType === vKey;
@@ -1700,10 +1705,10 @@ export default function App() {
           )}
 
           {/* SINGLE SLEEK ADAPTIVE BOTTOM DOCK */}
-          <div className="w-full rounded-2xl bg-[#10151d]/92 backdrop-blur-xl border border-white/14 shadow-2xl px-4 py-3">
+          <div className="w-full rounded-2xl bg-[#10151d]/92 backdrop-blur-xl border border-white/14 shadow-2xl px-3 py-2.5 sm:px-4 sm:py-3">
             {/* STATE 1: METRO STATION EXIT — Clean 2-Button Entry Gate -> Hub Vehicles (Rickshaw/Leguna) OR Game Vehicles (Leguna/Rickshaw/Car/Bus)! */}
             {tourPhase === 'metro_exit' && (
-              <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-2 sm:gap-2.5">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 min-w-0">
                     {metroMenuStep !== 'main' && (
@@ -1716,7 +1721,7 @@ export default function App() {
                         <span>পিছনে</span>
                       </button>
                     )}
-                    <span className="font-semibold text-emerald-300 truncate">
+                    <span className="font-semibold text-emerald-300 leading-snug line-clamp-2 sm:truncate">
                       {metroMenuStep === 'main'
                         ? 'মেট্রো স্টেশন থেকে নেমেছেন — আপনি কী করতে চান?'
                         : metroMenuStep === 'hub_vehicles'
@@ -1772,7 +1777,7 @@ export default function App() {
 
                 {/* STEP 1B: HUB RIDE CHOICE — RICKSHAW (৳40 Talk + Direct) OR LEGUNA (Stops + ৳10 Arrival Pay) */}
                 {metroMenuStep === 'hub_vehicles' && (
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
                     <button
                       type="button"
                       onClick={() => handleBoardAndDepart('rickshaw', 'auto', false, false)}
@@ -1838,12 +1843,12 @@ export default function App() {
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Volume2 className="w-4 h-4 text-emerald-400 shrink-0" />
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-white truncate">
+                    <div className="text-xs font-semibold text-white leading-snug line-clamp-2 sm:truncate">
                       {activeFareDialogue
                         ? `${activeFareDialogue.roleBn}: “${activeFareDialogue.textBn}”`
                         : 'ড্রাইভারের সাথে ভাড়া কথা হচ্ছে...'}
                     </div>
-                    <div className="text-[11px] text-slate-400 truncate">
+                    <div className="text-[11px] text-slate-400 leading-snug line-clamp-1 sm:truncate">
                       {ttsError
                         ? `ভয়েস ত্রুটি: ${ttsError}`
                         : `কথোপকথন শেষে যাত্রী ${activeVehicle.nameBn}য় উঠে রওনা দেবেন`}
@@ -1908,7 +1913,7 @@ export default function App() {
             {tourPhase === 'driving' && controlMode === 'auto' && (
               <div className="flex items-center gap-3">
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300 mb-1.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2 text-[11px] text-slate-300 mb-1.5">
                     <span className="truncate font-semibold text-white">
                       {vehicleType === 'leguna' && activeStopNameBn
                         ? `স্টপেজ: ${activeStopNameBn} · যাত্রী ${formatBengaliNumber(
@@ -1916,7 +1921,7 @@ export default function App() {
                           )}/${formatBengaliNumber(5)}`
                         : `${activeVehicle.nameBn} অটো যাত্রা · ${activeWaypoint.titleBn}`}
                     </span>
-                    <span className="font-mono-num shrink-0 text-slate-400">
+                    <span className="font-mono-num shrink-0 text-[10px] sm:text-[11px] text-slate-400">
                       {formatBengaliNumber(coveredKm.toFixed(1))} / {formatBengaliNumber(TOTAL_ROUTE_KM)} কিমি ·{' '}
                       {formatBengaliNumber(telemetry.speedKmh)} কিমি/ঘণ্টা
                     </span>
@@ -1986,52 +1991,105 @@ export default function App() {
                   </button>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  {/* Compact Automotive Speedometer */}
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/35 flex items-center justify-center font-mono-num font-bold text-sm text-cyan-200">
-                      {telemetry.gear}
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2">
+                  {/* Top Row on Mobile: Compact Speedometer + Quick Actions */}
+                  <div className="flex items-center justify-between gap-2 sm:contents">
+                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 sm:shrink-0 sm:order-1">
+                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/35 flex items-center justify-center font-mono-num font-bold text-xs sm:text-sm text-cyan-200 shrink-0">
+                        {telemetry.gear}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-white font-mono-num leading-tight">
+                          {formatBengaliNumber(telemetry.speedKmh)}{' '}
+                          <span className="text-[10px] sm:text-[11px] font-normal text-slate-400">কিমি/ঘণ্টা</span>
+                        </div>
+                        <div className="text-[10px] sm:text-[11px] text-slate-400 truncate">
+                          {collisionAlert ? (
+                            <span
+                              className={`inline-flex items-center gap-1 font-semibold ${
+                                collisionAlertTone === 'warn' ? 'text-amber-300' : 'text-red-400'
+                              }`}
+                            >
+                              <AlertTriangle className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{collisionAlert}</span>
+                            </span>
+                          ) : telemetry.isBraking ? (
+                            'ব্রেক সক্রিয়'
+                          ) : (
+                            <>
+                              <span className="sm:hidden">নিজে ড্রাইভ করুন</span>
+                              <span className="hidden sm:inline">A/D মোড় ঘোরান · W/S গতি · Space ব্রেক</span>
+                            </>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <div className="text-sm font-bold text-white font-mono-num leading-tight">
-                        {formatBengaliNumber(telemetry.speedKmh)}{' '}
-                        <span className="text-[11px] font-normal text-slate-400">কিমি/ঘণ্টা</span>
-                      </div>
-                      <div className="text-[11px] text-slate-400">
-                        {collisionAlert ? (
-                          <span
-                            className={`inline-flex items-center gap-1 font-semibold ${
-                              collisionAlertTone === 'warn' ? 'text-amber-300' : 'text-red-400'
-                            }`}
+
+                    {/* Quick Action (Game Mode: Switch Car / Restart — Hub Manual: Auto Return) + Menu */}
+                    <div className="flex items-center gap-1.5 shrink-0 sm:order-3">
+                      {isGameMode ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={handleReplayGame}
+                            title="আবার শুরু করুন"
+                            className="p-2 rounded-xl bg-white/8 hover:bg-white/15 text-slate-200 transition-colors cursor-pointer"
+                            aria-label="আবার শুরু করুন"
                           >
-                            <AlertTriangle className="w-3 h-3" />
-                            <span>{collisionAlert}</span>
-                          </span>
-                        ) : telemetry.isBraking ? (
-                          'ব্রেক সক্রিয়'
-                        ) : (
-                          'A/D মোড় ঘোরান · W/S গতি · Space ব্রেক'
-                        )}
-                      </div>
+                            <RotateCcw className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRestart('game_vehicles')}
+                            className="px-2 sm:px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/35 text-[11px] sm:text-xs font-semibold text-amber-200 transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            গাড়ি বদলান
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            clearManualInputs();
+                            setControlMode('auto');
+                            setIsPlaying(true);
+                          }}
+                          className="px-2.5 py-2 rounded-xl bg-white/8 hover:bg-white/15 text-xs font-semibold text-slate-200 transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          অটো
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setMenuOpen((o) => !o)}
+                        className={`p-2 rounded-xl transition-colors cursor-pointer ${
+                          menuOpen
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-white/10 hover:bg-white/18 text-white'
+                        }`}
+                        aria-label="কন্ট্রোল মেনু খুলুন"
+                      >
+                        <SlidersHorizontal className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
 
-                  {/* Clean Ergonomic Steer & Pedal Cluster */}
-                  <div className="flex items-center gap-1.5 select-none">
+                  {/* Clean Ergonomic Steer & Pedal Cluster (Full-Width Thumb Grid on Mobile!) */}
+                  <div className="grid grid-cols-5 sm:flex items-center gap-1.5 w-full sm:w-auto select-none sm:order-2">
                     <button
                       type="button"
                       onPointerDown={() => setManualPedal('left', true)}
                       onPointerUp={() => setManualPedal('left', false)}
                       onPointerLeave={() => setManualPedal('left', false)}
                       onPointerCancel={() => setManualPedal('left', false)}
-                      className={`p-2.5 rounded-xl border transition-colors cursor-pointer touch-none ${
+                      className={`min-h-[44px] sm:min-h-0 flex items-center justify-center p-2.5 rounded-xl border transition-colors cursor-pointer touch-none ${
                         activePedal === 'left'
                           ? 'bg-white text-slate-950 border-white'
                           : 'bg-white/8 hover:bg-white/15 text-white border-white/12'
                       }`}
                       aria-label="বামে ঘোরান"
                     >
-                      <ArrowLeft className="w-4 h-4" />
+                      <ArrowLeft className="w-5 h-5 sm:w-4 sm:h-4" />
                     </button>
                     <button
                       type="button"
@@ -2039,14 +2097,14 @@ export default function App() {
                       onPointerUp={() => setManualPedal('right', false)}
                       onPointerLeave={() => setManualPedal('right', false)}
                       onPointerCancel={() => setManualPedal('right', false)}
-                      className={`p-2.5 rounded-xl border transition-colors cursor-pointer touch-none ${
+                      className={`min-h-[44px] sm:min-h-0 flex items-center justify-center p-2.5 rounded-xl border transition-colors cursor-pointer touch-none ${
                         activePedal === 'right'
                           ? 'bg-white text-slate-950 border-white'
                           : 'bg-white/8 hover:bg-white/15 text-white border-white/12'
                       }`}
                       aria-label="ডানে ঘোরান"
                     >
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-5 h-5 sm:w-4 sm:h-4" />
                     </button>
 
                     <button
@@ -2055,7 +2113,7 @@ export default function App() {
                       onPointerUp={() => setManualPedal('decelerate', false)}
                       onPointerLeave={() => setManualPedal('decelerate', false)}
                       onPointerCancel={() => setManualPedal('decelerate', false)}
-                      className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer touch-none whitespace-nowrap ${
+                      className={`min-h-[44px] sm:min-h-0 flex items-center justify-center px-2 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-semibold border transition-colors cursor-pointer touch-none whitespace-nowrap ${
                         activePedal === 'decelerate'
                           ? 'bg-amber-400 text-slate-950 border-amber-300'
                           : 'bg-white/8 hover:bg-white/15 text-amber-200 border-white/12'
@@ -2070,13 +2128,13 @@ export default function App() {
                       onPointerUp={() => setManualPedal('brake', false)}
                       onPointerLeave={() => setManualPedal('brake', false)}
                       onPointerCancel={() => setManualPedal('brake', false)}
-                      className={`flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer touch-none whitespace-nowrap ${
+                      className={`min-h-[44px] sm:min-h-0 flex items-center justify-center gap-1 px-2 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold border transition-colors cursor-pointer touch-none whitespace-nowrap ${
                         activePedal === 'brake' || telemetry.isBraking
                           ? 'bg-red-500 text-white border-red-300'
                           : 'bg-red-500/20 hover:bg-red-500/35 text-red-200 border-red-400/35'
                       }`}
                     >
-                      <OctagonX className="w-3.5 h-3.5" />
+                      <OctagonX className="w-3.5 h-3.5 shrink-0" />
                       <span>ব্রেক</span>
                     </button>
 
@@ -2086,68 +2144,21 @@ export default function App() {
                       onPointerUp={() => setManualPedal('accelerate', false)}
                       onPointerLeave={() => setManualPedal('accelerate', false)}
                       onPointerCancel={() => setManualPedal('accelerate', false)}
-                      className={`flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer touch-none whitespace-nowrap ${
+                      className={`min-h-[44px] sm:min-h-0 flex items-center justify-center gap-1 px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold border transition-colors cursor-pointer touch-none whitespace-nowrap ${
                         activePedal === 'accelerate'
                           ? 'bg-emerald-400 text-slate-950 border-emerald-200'
                           : 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-400/50'
                       }`}
                     >
-                      <ArrowUp className="w-3.5 h-3.5" />
-                      <span>গতি বাড়ান</span>
-                    </button>
-                  </div>
-
-                  {/* Quick Action (Game Mode: Switch Car / Restart — Hub Manual: Auto Return) + Menu */}
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {isGameMode ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={handleReplayGame}
-                          title="আবার শুরু করুন"
-                          className="p-2 rounded-xl bg-white/8 hover:bg-white/15 text-slate-200 transition-colors cursor-pointer"
-                          aria-label="আবার শুরু করুন"
-                        >
-                          <RotateCcw className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRestart('game_vehicles')}
-                          className="px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/35 text-xs font-semibold text-amber-200 transition-colors cursor-pointer whitespace-nowrap"
-                        >
-                          গাড়ি বদলান
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          clearManualInputs();
-                          setControlMode('auto');
-                          setIsPlaying(true);
-                        }}
-                        className="px-2.5 py-2 rounded-xl bg-white/8 hover:bg-white/15 text-xs font-semibold text-slate-200 transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        অটো
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setMenuOpen((o) => !o)}
-                      className={`p-2 rounded-xl transition-colors cursor-pointer ${
-                        menuOpen
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-white/10 hover:bg-white/18 text-white'
-                      }`}
-                      aria-label="কন্ট্রোল মেনু খুলুন"
-                    >
-                      <SlidersHorizontal className="w-4 h-4" />
+                      <ArrowUp className="w-3.5 h-3.5 shrink-0" />
+                      <span className="sm:hidden">গতি</span>
+                      <span className="hidden sm:inline">গতি বাড়ান</span>
                     </button>
                   </div>
                 </div>
 
                 {/* Slim Hairline Route Progress Bar + Live Baper Rasta Game Telemetry */}
-                <div className="flex items-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
                   <input
                     type="range"
                     min={0.004}
@@ -2158,18 +2169,17 @@ export default function App() {
                     aria-label="রুট অগ্রগতি স্লাইডার"
                     className="w-full route-scrubber"
                   />
-                  <span className="text-[11px] font-mono-num text-slate-300 shrink-0 whitespace-nowrap">
+                  <span className="text-[10px] sm:text-[11px] font-mono-num text-slate-300 shrink-0 flex flex-wrap items-center justify-between sm:justify-end gap-x-1.5 sm:whitespace-nowrap">
                     {isGameMode && (
-                      <>
-                        <span className="text-amber-300 font-bold">
-                          স্কোর: {formatBengaliNumber(gameScore)}
-                        </span>{' '}
-                        ·{' '}
-                      </>
+                      <span className="text-amber-300 font-bold">
+                        স্কোর: {formatBengaliNumber(gameScore)}
+                      </span>
                     )}
-                    ক্লোজ: {formatBengaliNumber(manualGameStats.nearMisses)} · ধাক্কা:{' '}
-                    {formatBengaliNumber(manualGameStats.crashes)} ·{' '}
-                    {formatBengaliNumber(coveredKm.toFixed(1))}/{formatBengaliNumber(TOTAL_ROUTE_KM)} কিমি
+                    <span>
+                      ক্লোজ: {formatBengaliNumber(manualGameStats.nearMisses)} · ধাক্কা:{' '}
+                      {formatBengaliNumber(manualGameStats.crashes)} ·{' '}
+                      {formatBengaliNumber(coveredKm.toFixed(1))}/{formatBengaliNumber(TOTAL_ROUTE_KM)} কিমি
+                    </span>
                   </span>
                 </div>
               </div>
@@ -2181,14 +2191,14 @@ export default function App() {
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Volume2 className="w-4 h-4 text-amber-300 shrink-0" />
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-white truncate">
+                    <div className="text-xs font-semibold text-white leading-snug line-clamp-2 sm:truncate">
                       {legunaHandingCash
                         ? 'যাত্রী হেল্পারকে ১০ টাকার নোট দিচ্ছেন...'
                         : legunaFareBubble
                         ? `${legunaFareBubble.roleBn}: “${legunaFareBubble.textBn}”`
                         : 'লেগুনা থেকে নেমে ১০ টাকা ভাড়া মিটিয়ে দিচ্ছেন...'}
                     </div>
-                    <div className="text-[11px] text-slate-400 truncate">
+                    <div className="text-[11px] text-slate-400 line-clamp-1 sm:truncate">
                       লেগুনার সব যাত্রী নেমে একসাথে টগুমগু প্যারেন্টিং হাবে প্রবেশ করছেন
                     </div>
                   </div>
@@ -2245,17 +2255,18 @@ export default function App() {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5 ml-auto flex-wrap">
+                    <div className="w-full sm:w-auto grid grid-cols-3 sm:flex items-center gap-1.5 sm:ml-auto">
                       <button
                         type="button"
                         onClick={() => {
                           voiceNavigator.unlockAudio();
                           void runShopChoreography('diapers');
                         }}
-                        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-500/18 hover:bg-sky-500/30 border border-sky-400/35 text-sky-200 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                        className="flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-sky-500/18 hover:bg-sky-500/30 border border-sky-400/35 text-sky-200 text-[10px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
                       >
-                        <MessageCircleQuestion className="w-3.5 h-3.5" />
-                        <span>ডায়াপার কোন দিকে?</span>
+                        <MessageCircleQuestion className="w-3.5 h-3.5 shrink-0 hidden sm:block" />
+                        <span className="sm:hidden">ডায়াপার কোথায়?</span>
+                        <span className="hidden sm:inline">ডায়াপার কোন দিকে?</span>
                       </button>
 
                       <button
@@ -2264,27 +2275,29 @@ export default function App() {
                           voiceNavigator.unlockAudio();
                           void runShopChoreography('books');
                         }}
-                        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/18 hover:bg-amber-500/30 border border-amber-400/35 text-amber-200 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                        className="flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-amber-500/18 hover:bg-amber-500/30 border border-amber-400/35 text-amber-200 text-[10px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
                       >
-                        <MessageCircleQuestion className="w-3.5 h-3.5" />
-                        <span>বই কোন দিকে?</span>
+                        <MessageCircleQuestion className="w-3.5 h-3.5 shrink-0 hidden sm:block" />
+                        <span className="sm:hidden">বই কোথায়?</span>
+                        <span className="hidden sm:inline">বই কোন দিকে?</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => void runCheckoutBilling()}
-                        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/45 border border-emerald-400/45 text-emerald-100 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                        className="flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/45 border border-emerald-400/45 text-emerald-100 text-[10px] sm:text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
                       >
-                        <ReceiptText className="w-3.5 h-3.5" />
-                        <span>{billPaid ? 'আবার বিল দেখুন' : 'রিসেপশনে বিল করুন'}</span>
+                        <ReceiptText className="w-3.5 h-3.5 shrink-0 hidden sm:block" />
+                        <span className="sm:hidden">{billPaid ? 'বিল দেখুন' : 'বিল করুন'}</span>
+                        <span className="hidden sm:inline">{billPaid ? 'আবার বিল দেখুন' : 'রিসেপশনে বিল করুন'}</span>
                       </button>
                     </div>
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2">
                   {/* Clean Segmented Interior Zones */}
-                  <div className="flex items-center gap-1 bg-black/40 p-1 rounded-xl overflow-x-auto max-w-full">
+                  <div className="flex items-center gap-1 bg-black/40 p-1 rounded-xl overflow-x-auto no-scrollbar max-w-full">
                     {(
                       [
                         { id: 'lobby', label: billPaid ? 'রিসেপশন ✓' : 'রিসেপশন' },
@@ -2299,7 +2312,7 @@ export default function App() {
                           key={z.id}
                           type="button"
                           onClick={() => handleSelectInteriorZone(z.id)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                          className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                             active
                               ? 'bg-teal-500 text-slate-950'
                               : 'text-slate-300 hover:text-white hover:bg-white/10'

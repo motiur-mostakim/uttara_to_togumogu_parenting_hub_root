@@ -64,7 +64,7 @@ export const RadarMinimap: React.FC<RadarMinimapProps> = ({
       type="button"
       onClick={onOpenFullMap}
       title="পূর্ণ ২ডি রুট ম্যাপ দেখুন (M)"
-      className="group relative w-[138px] h-[138px] sm:w-[152px] sm:h-[152px] rounded-full bg-[#151a22]/90 border-2 border-white/25 shadow-xl overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-pink-400 transition-transform duration-150 hover:scale-[1.03]"
+      className="group relative w-[92px] h-[92px] sm:w-[138px] sm:h-[138px] md:w-[152px] md:h-[152px] rounded-full bg-[#151a22]/90 border-2 border-white/25 shadow-xl overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-pink-400 transition-transform duration-150 hover:scale-[1.03]"
     >
       <svg viewBox="0 0 140 140" className="w-full h-full">
         <defs>
@@ -140,9 +140,9 @@ export const RadarMinimap: React.FC<RadarMinimapProps> = ({
       </svg>
 
       {/* Bottom radar label matching attached image ("Sector 12 / ToguMogu Hub") */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-4 text-center leading-tight px-2">
-        <div className="text-[10px] font-semibold text-white/95 drop-shadow">Sector 12</div>
-        <div className="text-[10px] font-medium text-pink-200 drop-shadow">ToguMogu Hub</div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-2 sm:bottom-4 text-center leading-tight px-1 sm:px-2">
+        <div className="text-[8px] sm:text-[10px] font-semibold text-white/95 drop-shadow">Sector 12</div>
+        <div className="hidden sm:block text-[10px] font-medium text-pink-200 drop-shadow">ToguMogu Hub</div>
       </div>
     </button>
   );
