@@ -652,6 +652,21 @@ class VoiceNavigator {
     }
   }
 
+  private isValidWav(bytes: ArrayBuffer): boolean {
+    if (bytes.byteLength <= 44) return false;
+    const view = new Uint8Array(bytes, 0, 12);
+    return (
+      view[0] === 0x52 && // R
+      view[1] === 0x49 && // I
+      view[2] === 0x46 && // F
+      view[3] === 0x46 && // F
+      view[8] === 0x57 && // W
+      view[9] === 0x41 && // A
+      view[10] === 0x56 && // V
+      view[11] === 0x45 // E
+    );
+  }
+
   private async fetchDialogueWav(lineId: number): Promise<ArrayBuffer> {
     const cached = this.wavBytesCache.get(lineId);
     if (cached) return cached;
@@ -660,6 +675,20 @@ class VoiceNavigator {
     if (existing) return existing;
 
     const fetchPromise = (async () => {
+      const staticUrl = `${import.meta.env.BASE_URL}src/assets/audio/dialogue_${lineId}.wav`;
+      try {
+        const staticRes = await fetch(staticUrl);
+        if (staticRes.ok) {
+          const staticBytes = await staticRes.arrayBuffer();
+          if (this.isValidWav(staticBytes)) {
+            this.wavBytesCache.set(lineId, staticBytes);
+            return staticBytes;
+          }
+        }
+      } catch {
+        // Fall through to live backend TTS route if static clip is unavailable
+      }
+
       const res = await fetch(`/api/dialogue-tts/${lineId}`);
       if (!res.ok) {
         let errorMsg = `HTTP ${res.status}`;
@@ -684,7 +713,7 @@ class VoiceNavigator {
     }
   }
 
-  /** Warm-prefetch Gemini AI Bangla WAV clips in parallel */
+  /** Warm-prefetch pre-generated Bangla WAV clips in parallel */
   public prefetchDialogueAudio(lineIds: number[] = [0, 1, 2, 3]): void {
     for (const id of lineIds) {
       this.fetchDialogueWav(id).catch(() => {
