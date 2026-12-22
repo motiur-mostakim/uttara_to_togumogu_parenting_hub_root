@@ -94,6 +94,14 @@ export interface DhakaTextureLibrary {
   hetdclMedianSign: THREE.CanvasTexture;
   dhakaWomenCollegeGateSign: THREE.CanvasTexture;
   rahatsIeltsBillboard: THREE.CanvasTexture;
+  tmGreyMarbleWall: THREE.CanvasTexture;
+  tmExploreUpperPoster: THREE.CanvasTexture;
+  tmLiftSafetySign: THREE.CanvasTexture;
+  tmLiftPrioritySign: THREE.CanvasTexture;
+  tmPurpleStarPanel: THREE.CanvasTexture;
+  tmLiftDisplayG: THREE.CanvasTexture;
+  tmLiftDisplay2: THREE.CanvasTexture;
+  tmUpperFloorBanner: THREE.CanvasTexture;
   createHighwaySign: (top: string, mid: string, bottom: string) => THREE.CanvasTexture;
   dispose: () => void;
 }
@@ -4196,6 +4204,478 @@ function makeRahatsIeltsBillboardTexture(maxAniso: number): THREE.CanvasTexture 
   return finalizeTexture(canvas, maxAniso);
 }
 
+/** Veined grey polished marble wall tile matching the real ToguMogu lift shaft wall */
+function makeTmGreyMarbleWallTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  const grad = ctx.createLinearGradient(0, 0, 512, 512);
+  grad.addColorStop(0, '#c7cacd');
+  grad.addColorStop(0.5, '#b6bac0');
+  grad.addColorStop(1, '#c3c6ca');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Subtle flowing marble diagonal veins
+  ctx.strokeStyle = 'rgba(245, 247, 250, 0.55)';
+  ctx.lineWidth = 10;
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    const y0 = 40 + i * 82;
+    ctx.moveTo(0, y0);
+    ctx.bezierCurveTo(160, y0 - 24, 340, y0 + 28, 512, y0 - 12);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(105, 112, 120, 0.28)';
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 9; i++) {
+    ctx.beginPath();
+    const y0 = 20 + i * 58;
+    ctx.moveTo(0, y0);
+    ctx.bezierCurveTo(140, y0 + 18, 360, y0 - 18, 512, y0 + 14);
+    ctx.stroke();
+  }
+
+  // Crisp tile grout lines (2 columns x 4 rows)
+  ctx.strokeStyle = 'rgba(90, 96, 102, 0.45)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(256, 0);
+  ctx.lineTo(256, 512);
+  for (let r = 1; r < 4; r++) {
+    ctx.moveTo(0, r * 128);
+    ctx.lineTo(512, r * 128);
+  }
+  ctx.stroke();
+
+  return finalizeTexture(canvas, maxAniso, 1.5, 2);
+}
+
+/** Exact "ToguMogu Family & Kids Shop — Explore Upper Floor" cute tiger wall poster */
+function makeTmExploreUpperPosterTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 640;
+  const ctx = canvas.getContext('2d')!;
+
+  // Soft blush-cream background
+  const bg = ctx.createLinearGradient(0, 0, 0, 640);
+  bg.addColorStop(0, '#fbf2ed');
+  bg.addColorStop(1, '#f4e5de');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 512, 640);
+
+  // Subtle decorative pink swirl on bottom right
+  ctx.strokeStyle = '#df6c77';
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(260, 560);
+  ctx.bezierCurveTo(320, 490, 390, 540, 360, 595);
+  ctx.bezierCurveTo(330, 635, 290, 565, 365, 515);
+  ctx.bezierCurveTo(435, 470, 475, 505, 512, 475);
+  ctx.stroke();
+
+  // Brand header
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#e11d48';
+  ctx.fillRect(108, 36, 36, 36);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('TM', 126, 62);
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#dc2626';
+  ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Togu', 156, 66);
+  ctx.fillStyle = '#2563eb';
+  ctx.fillText('Mogu', 238, 66);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#334155';
+  ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Family & Kids Shop', 260, 106);
+
+  // "Explore Upper Floor" bold headline
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#18181b';
+  ctx.font = '900 54px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Explore', 42, 198);
+  ctx.font = '700 38px "Plus Jakarta Sans", sans-serif';
+  ctx.fillStyle = '#27272a';
+  ctx.fillText('Upper Floor', 42, 248);
+
+  // Small red coral asterisk burst beside headline
+  ctx.save();
+  ctx.translate(30, 265);
+  ctx.strokeStyle = '#ef5a5a';
+  ctx.lineWidth = 8;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 4; i++) {
+    ctx.rotate(Math.PI / 4);
+    ctx.beginPath();
+    ctx.moveTo(-14, 0);
+    ctx.lineTo(14, 0);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Right-column category list from the real poster
+  const cats = ['Books', 'Learning', 'Stationery', 'School', 'Clothes', 'Beauty', 'Mom'];
+  ctx.textAlign = 'left';
+  cats.forEach((cat, idx) => {
+    const cy = 186 + idx * 42;
+    ctx.fillStyle = '#e5a3b0';
+    ctx.beginPath();
+    ctx.roundRect(334, cy - 16, 18, 18, 4);
+    ctx.fill();
+    ctx.fillStyle = '#27272a';
+    ctx.font = '600 24px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(cat, 362, cy + 1);
+  });
+
+  // Cute friendly smiling Orange-Striped Tiger pointing up-right!
+  ctx.save();
+  ctx.translate(168, 430);
+
+  // Tail curving left
+  ctx.strokeStyle = '#e4722f';
+  ctx.lineWidth = 22;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-58, 70);
+  ctx.quadraticCurveTo(-118, 52, -108, -14);
+  ctx.stroke();
+  ctx.strokeStyle = '#271a14';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(-98, 36);
+  ctx.lineTo(-82, 46);
+  ctx.moveTo(-112, 6);
+  ctx.lineTo(-96, 12);
+  ctx.stroke();
+
+  // Body
+  ctx.fillStyle = '#e87936';
+  ctx.beginPath();
+  ctx.ellipse(0, 82, 66, 92, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fbe3c9';
+  ctx.beginPath();
+  ctx.ellipse(12, 92, 40, 62, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Pointing arm toward Upper Floor categories!
+  ctx.strokeStyle = '#e87936';
+  ctx.lineWidth = 30;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(46, 26);
+  ctx.lineTo(138, -28);
+  ctx.stroke();
+  // Cute pointing finger
+  ctx.lineWidth = 14;
+  ctx.beginPath();
+  ctx.moveTo(138, -28);
+  ctx.lineTo(166, -42);
+  ctx.stroke();
+
+  // Head & Ears
+  ctx.fillStyle = '#e87936';
+  ctx.beginPath();
+  ctx.arc(-44, -68, 22, 0, Math.PI * 2);
+  ctx.arc(44, -68, 22, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f8d2ba';
+  ctx.beginPath();
+  ctx.arc(-44, -68, 12, 0, Math.PI * 2);
+  ctx.arc(44, -68, 12, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#e87936';
+  ctx.beginPath();
+  ctx.ellipse(0, -18, 72, 62, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Cream cheeks/muzzle
+  ctx.fillStyle = '#fdf0e2';
+  ctx.beginPath();
+  ctx.ellipse(0, 6, 42, 26, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Tiger stripes
+  ctx.fillStyle = '#241811';
+  ctx.fillRect(-10, -78, 20, 14);
+  ctx.fillRect(-26, -68, 14, 10);
+  ctx.fillRect(12, -68, 14, 10);
+  ctx.fillRect(-66, -24, 18, 7);
+  ctx.fillRect(48, -24, 18, 7);
+  ctx.fillRect(-62, -6, 16, 7);
+  ctx.fillRect(46, -6, 16, 7);
+
+  // Happy eyes, triangle nose, and big friendly smile
+  ctx.fillStyle = '#18181b';
+  ctx.beginPath();
+  ctx.arc(-24, -22, 8.5, 0, Math.PI * 2);
+  ctx.arc(24, -22, 8.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(-26, -25, 3, 0, Math.PI * 2);
+  ctx.arc(22, -25, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#3f2218';
+  ctx.beginPath();
+  ctx.moveTo(-10, -4);
+  ctx.lineTo(10, -4);
+  ctx.lineTo(0, 8);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = '#3f2218';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(0, 10, 18, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.stroke();
+
+  ctx.restore();
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+/** Yellow Bangla elevator rules notice sign matching the real photo */
+function makeTmLiftSafetySignTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 320;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(0, 0, 256, 320);
+  ctx.strokeStyle = '#ca8a04';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(3, 3, 250, 314);
+
+  // Blue header bar
+  ctx.fillStyle = '#0284c7';
+  ctx.fillRect(0, 0, 256, 52);
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.font = '700 20px "Hind Siliguri", sans-serif';
+  ctx.fillText('লিফট ব্যবহারের নিয়মাবলী', 128, 33);
+
+  // Bullet rules lines
+  const lines = [
+    '• সারিবদ্ধভাবে লিফটে উঠুন',
+    '• শিশুদের সাথে বড়রা থাকুন',
+    '• দরজা ধরে রাখবেন না',
+    '• অতিরিক্ত ওজন দেবেন না',
+    '• আগুন লাগলে লিফট নয়',
+    '• জরুরি বেল বাটনে চাপ দিন',
+  ];
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#1e293b';
+  ctx.font = '600 17px "Hind Siliguri", sans-serif';
+  lines.forEach((line, i) => {
+    const ly = 96 + i * 36;
+    ctx.fillStyle = '#0369a1';
+    ctx.beginPath();
+    ctx.arc(24, ly - 5, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1e293b';
+    ctx.fillText(line.slice(2), 40, ly);
+  });
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+/** Purple "Please Allow Priority Access" sign mounted next to the lift display */
+function makeTmLiftPrioritySignTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 176;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#6b2f6a';
+  ctx.fillRect(0, 0, 256, 176);
+  ctx.strokeStyle = '#f5d0fe';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(8, 8, 240, 160);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Please Allow', 128, 48);
+  ctx.font = '800 24px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Priority Access', 128, 78);
+
+  // Simple crisp white priority pictograms (wheelchair, elderly, stroller, mom & child)
+  ctx.strokeStyle = '#f5d0fe';
+  ctx.fillStyle = '#ffffff';
+  ctx.lineWidth = 3.5;
+  const xs = [46, 100, 156, 210];
+  xs.forEach((x, idx) => {
+    ctx.beginPath();
+    ctx.arc(x, 108, 7, 0, Math.PI * 2);
+    ctx.fill();
+    if (idx === 0) {
+      // Wheelchair
+      ctx.beginPath();
+      ctx.arc(x - 2, 134, 11, 0, Math.PI * 1.65);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x, 118);
+      ctx.lineTo(x, 132);
+      ctx.lineTo(x + 12, 132);
+      ctx.stroke();
+    } else if (idx === 1) {
+      // Elderly with cane
+      ctx.beginPath();
+      ctx.moveTo(x, 118);
+      ctx.lineTo(x, 146);
+      ctx.moveTo(x + 10, 122);
+      ctx.lineTo(x + 10, 146);
+      ctx.stroke();
+    } else if (idx === 2) {
+      // Stroller
+      ctx.beginPath();
+      ctx.arc(x - 6, 143, 5, 0, Math.PI * 2);
+      ctx.arc(x + 8, 143, 5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.roundRect(x - 10, 122, 22, 15, 4);
+      ctx.fill();
+    } else {
+      // Parent & baby bump
+      ctx.beginPath();
+      ctx.moveTo(x - 4, 118);
+      ctx.quadraticCurveTo(x + 12, 128, x - 4, 145);
+      ctx.lineTo(x - 8, 145);
+      ctx.closePath();
+      ctx.fill();
+    }
+  });
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+/** Foreground right panel with purple arch curve and coral-red 6-point flower star (exact photo!) */
+function makeTmPurpleStarPanelTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 1024;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#f8f2f6';
+  ctx.fillRect(0, 0, 512, 1024);
+
+  // Subtle pastel dots pattern
+  ctx.fillStyle = 'rgba(216, 180, 254, 0.25)';
+  for (let y = 32; y < 1024; y += 64) {
+    for (let x = 32; x < 512; x += 64) {
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Bold purple curved arch sweeping right
+  ctx.fillStyle = '#8b3fb8';
+  ctx.beginPath();
+  ctx.moveTo(220, 1024);
+  ctx.lineTo(220, 320);
+  ctx.quadraticCurveTo(220, 150, 420, 150);
+  ctx.lineTo(512, 150);
+  ctx.lineTo(512, 1024);
+  ctx.closePath();
+  ctx.fill();
+
+  // Coral-red 6-point playful flower star right on the edge of the purple arch!
+  ctx.save();
+  ctx.translate(210, 610);
+  ctx.fillStyle = '#f05454';
+  for (let i = 0; i < 6; i++) {
+    ctx.rotate(Math.PI / 3);
+    ctx.beginPath();
+    ctx.ellipse(54, 0, 42, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.arc(0, 0, 32, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+/** LED digital elevator floor indicator ("G" or "2") */
+function makeTmLiftDisplayTexture(floorText: string, maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 384;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#111827';
+  ctx.fillRect(0, 0, 128, 384);
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(4, 4, 120, 376);
+
+  // Up arrow indicator
+  ctx.fillStyle = floorText === 'G' ? '#38bdf8' : '#334155';
+  ctx.beginPath();
+  ctx.moveTo(64, 52);
+  ctx.lineTo(90, 92);
+  ctx.lineTo(38, 92);
+  ctx.closePath();
+  ctx.fill();
+
+  // Floor letter / digit
+  ctx.fillStyle = '#60a5fa';
+  ctx.textAlign = 'center';
+  ctx.font = '800 92px "JetBrains Mono", monospace';
+  ctx.fillText(floorText, 64, 198);
+
+  // Metallic round call button at bottom
+  ctx.fillStyle = '#334155';
+  ctx.beginPath();
+  ctx.arc(64, 300, 30, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+/** Clean banner sign for ToguMogu 2nd Floor showroom */
+function makeTmUpperFloorBannerTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+
+  const grad = ctx.createLinearGradient(0, 0, 1024, 0);
+  grad.addColorStop(0, '#6d28d9');
+  grad.addColorStop(0.55, '#7c3aed');
+  grad.addColorStop(1, '#db2777');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1024, 256);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 54px "Hind Siliguri", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('টগুমগু ২য় তলা · Upper Floor', 512, 108);
+
+  ctx.fillStyle = '#fde68a';
+  ctx.font = '600 32px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Books  ·  Learning  ·  Stationery  ·  School  ·  Clothes  ·  Beauty  ·  Mom', 512, 184);
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
 export function createDhakaTextures(maxAniso: number): DhakaTextureLibrary {
   const created: THREE.Texture[] = [];
   const track = <T extends THREE.Texture>(t: T): T => {
@@ -4316,6 +4796,14 @@ export function createDhakaTextures(maxAniso: number): DhakaTextureLibrary {
   const hetdclMedianSign = track(makeHetdclMedianSignTexture(maxAniso));
   const dhakaWomenCollegeGateSign = track(makeDhakaWomenCollegeGateSignTexture(maxAniso));
   const rahatsIeltsBillboard = track(makeRahatsIeltsBillboardTexture(maxAniso));
+  const tmGreyMarbleWall = track(makeTmGreyMarbleWallTexture(maxAniso));
+  const tmExploreUpperPoster = track(makeTmExploreUpperPosterTexture(maxAniso));
+  const tmLiftSafetySign = track(makeTmLiftSafetySignTexture(maxAniso));
+  const tmLiftPrioritySign = track(makeTmLiftPrioritySignTexture(maxAniso));
+  const tmPurpleStarPanel = track(makeTmPurpleStarPanelTexture(maxAniso));
+  const tmLiftDisplayG = track(makeTmLiftDisplayTexture('G', maxAniso));
+  const tmLiftDisplay2 = track(makeTmLiftDisplayTexture('2', maxAniso));
+  const tmUpperFloorBanner = track(makeTmUpperFloorBannerTexture(maxAniso));
 
   return {
     roadAsphalt,
@@ -4411,6 +4899,14 @@ export function createDhakaTextures(maxAniso: number): DhakaTextureLibrary {
     hetdclMedianSign,
     dhakaWomenCollegeGateSign,
     rahatsIeltsBillboard,
+    tmGreyMarbleWall,
+    tmExploreUpperPoster,
+    tmLiftSafetySign,
+    tmLiftPrioritySign,
+    tmPurpleStarPanel,
+    tmLiftDisplayG,
+    tmLiftDisplay2,
+    tmUpperFloorBanner,
     createHighwaySign: (top, mid, bottom) =>
       track(makeHighwaySignTexture(top, mid, bottom, maxAniso)),
     dispose: () => {

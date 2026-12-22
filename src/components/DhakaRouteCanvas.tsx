@@ -103,6 +103,7 @@ interface DhakaRouteCanvasProps {
   legunaOccupiedExtraSeats?: number;
   legunaStopActivity?: LegunaStopActivity | null;
   legunaHandingCash?: boolean;
+  liftRide?: { targetFloor: 'G' | '2'; seq: number } | null;
   isPlaying: boolean;
   speedMultiplier: number;
   showRouteRibbon: boolean;
@@ -116,6 +117,8 @@ interface DhakaRouteCanvasProps {
   onObstacleCollision?: (info: ObstacleCollisionInfo) => void;
   onManualBrake?: (speedKmh: number) => void;
   onGameFinish?: () => void;
+  onLiftRideComplete?: (floor: 'G' | '2') => void;
+  onLiftChime?: (dir: 'up' | 'down' | 'arrive') => void;
 }
 
 // Module-scope reusable math temporaries (Zero GC inside render loop)
@@ -188,6 +191,7 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
   legunaOccupiedExtraSeats = 0,
   legunaStopActivity = null,
   legunaHandingCash = false,
+  liftRide = null,
   isPlaying,
   speedMultiplier,
   showRouteRibbon,
@@ -201,6 +205,8 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
   onObstacleCollision,
   onManualBrake,
   onGameFinish,
+  onLiftRideComplete,
+  onLiftChime,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [webglError, setWebglError] = useState(false);
@@ -222,6 +228,7 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
     legunaOccupiedExtraSeats,
     legunaStopActivity,
     legunaHandingCash,
+    liftRide,
     isPlaying,
     speedMultiplier,
     showRouteRibbon,
@@ -234,6 +241,8 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
     onObstacleCollision,
     onManualBrake,
     onGameFinish,
+    onLiftRideComplete,
+    onLiftChime,
   });
   stateRef.current = {
     vehicleType,
@@ -252,6 +261,7 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
     legunaOccupiedExtraSeats,
     legunaStopActivity,
     legunaHandingCash,
+    liftRide,
     isPlaying,
     speedMultiplier,
     showRouteRibbon,
@@ -264,6 +274,8 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
     onObstacleCollision,
     onManualBrake,
     onGameFinish,
+    onLiftRideComplete,
+    onLiftChime,
   };
 
   const simRef = useRef({
@@ -298,6 +310,15 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
     triggeredStops: new Set<LegunaStopSpec['id']>(),
     resetStopCrowds: null as (() => void) | null,
     doorOpenAmount: 0,
+    liftAnimActive: false,
+    liftSeqProcessed: 0,
+    liftTargetFloor: '2' as 'G' | '2',
+    liftTimer: 0,
+    liftStartChimeFired: false,
+    liftArriveChimeFired: false,
+    liftDoorG: 0,
+    liftDoor2: 0,
+    liftCabinLocalY: 1.08,
     yawLookOffset: 0,
     pitchLookOffset: 0,
     dragging: false,
@@ -2009,47 +2030,115 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
           setCommuterPose(t * 8.2, 0.44, false, true);
         }
       } else if (st.tourPhase === 'interior') {
-        // Active shopping inside ToguMogu Family & Kids Shop: carries royal-blue basket, asks Staff, walks to shelves & picks products!
+        // Trigger smooth interactive Lift Ride (G <-> 2) whenever a new liftRide seq arrives!
+        if (st.liftRide && st.liftRide.seq !== sim.liftSeqProcessed) {
+          sim.liftSeqProcessed = st.liftRide.seq;
+          sim.liftAnimActive = true;
+          sim.liftTargetFloor = st.liftRide.targetFloor;
+          sim.liftTimer = 0;
+          sim.liftStartChimeFired = false;
+          sim.liftArriveChimeFired = false;
+        }
+
         if (seatedPass) seatedPass.visible = false;
         commuterMesh.visible = true;
         commuterMesh.scale.setScalar(1);
 
-        const spot = hubAnchors.commuterSpots[st.interiorZone];
-        const distToSpot = commuterMesh.position.distanceTo(spot.pos);
-        if (distToSpot > 0.14) {
-          // Smoothly walk with shopping basket to the selected shelf or POS Reception desk!
-          const stepMove = Math.min(distToSpot, 3.6 * delta);
-          _walkTo.subVectors(spot.pos, commuterMesh.position).normalize();
-          commuterMesh.position.addScaledVector(_walkTo, stepMove);
-          commuterMesh.position.y = spot.pos.y;
-          const walkYaw = Math.atan2(_walkTo.x, _walkTo.z);
-          commuterMesh.rotation.y = THREE.MathUtils.damp(commuterMesh.rotation.y, walkYaw, 8, delta);
-          setCommuterPose(elapsed * 8.5, 0.42, false, true);
-        } else {
-          // Standing beside Staff or Product Shelf — actively asking Staff or reaching out to pick products into the basket!
-          commuterMesh.position.lerp(spot.pos, 1 - Math.exp(-8 * delta));
-          const lookYaw = Math.atan2(spot.look.x - spot.pos.x, spot.look.z - spot.pos.z);
-          const browseSway = st.isPickingItem || st.activeDialogueSpeaker ? 0 : Math.sin(elapsed * 0.9) * 0.12;
-          let diffYaw = lookYaw + browseSway - commuterMesh.rotation.y;
-          while (diffYaw > Math.PI) diffYaw -= Math.PI * 2;
-          while (diffYaw < -Math.PI) diffYaw += Math.PI * 2;
-          commuterMesh.rotation.y += diffYaw * (1 - Math.exp(-6 * delta));
-          setCommuterPose(0, 0, true, true);
+        if (sim.liftAnimActive) {
+          sim.liftTimer += delta;
+          const lt = sim.liftTimer;
+          const goingUp = sim.liftTargetFloor === '2';
+          const startCabinPos = goingUp ? hubAnchors.liftCabinG.pos : hubAnchors.liftCabin2.pos;
+          const endCabinPos = goingUp ? hubAnchors.liftCabin2.pos : hubAnchors.liftCabinG.pos;
+          const startWaitPos = goingUp ? hubAnchors.liftWaitingG.pos : hubAnchors.liftExit2.pos;
+          const endExitPos = goingUp ? hubAnchors.commuterSpots.upper_floor.pos : hubAnchors.commuterSpots.lift_stairs.pos;
 
-          if (st.isPickingItem) {
-            // Reaching out toward shelf and dropping product into the handheld basket!
-            const reachAngle = -1.25 + Math.sin(elapsed * 6.2) * 0.28;
-            rightArm.rotation.x = THREE.MathUtils.damp(rightArm.rotation.x, reachAngle, 10, delta);
-            leftArm.rotation.x = THREE.MathUtils.damp(leftArm.rotation.x, -0.52, 8, delta);
-            bodyGrp.position.y = 0.92 + Math.sin(elapsed * 6.2) * 0.025;
-          } else if (st.isCheckingOut) {
-            // Handing basket & payment to the Reception Staff during billing!
-            rightArm.rotation.x = THREE.MathUtils.damp(rightArm.rotation.x, -1.18, 9, delta);
-            leftArm.rotation.x = THREE.MathUtils.damp(leftArm.rotation.x, -0.56, 8, delta);
-          } else if (st.activeDialogueSpeaker === 'passenger') {
-            // Polite hand gesture while asking ToguMogu Staff where diapers / kids books are!
-            const askGesture = -0.95 + Math.sin(elapsed * 5.2) * 0.16;
-            rightArm.rotation.x = THREE.MathUtils.damp(rightArm.rotation.x, askGesture, 9, delta);
+          if (lt < 1.15) {
+            // Stage 1: Doors open on starting floor & commuter walks cleanly into elevator cabin!
+            const sub = THREE.MathUtils.smoothstep(lt / 1.15, 0, 1);
+            commuterMesh.position.lerpVectors(startWaitPos, startCabinPos, sub);
+            const faceYaw = Math.atan2(startCabinPos.x - startWaitPos.x, startCabinPos.z - startWaitPos.z);
+            commuterMesh.rotation.y = THREE.MathUtils.damp(commuterMesh.rotation.y, faceYaw, 9, delta);
+            setCommuterPose(elapsed * 8.0, 0.36, false, true);
+          } else if (lt < 1.9) {
+            // Stage 2: Doors slide shut, commuter turns around facing the doors, lift chime plays!
+            if (!sim.liftStartChimeFired) {
+              sim.liftStartChimeFired = true;
+              st.onLiftChime?.(goingUp ? 'up' : 'down');
+            }
+            commuterMesh.position.copy(startCabinPos);
+            const faceOut = goingUp ? hubAnchors.liftCabinG.look : hubAnchors.liftCabin2.look;
+            const outYaw = Math.atan2(faceOut.x - startCabinPos.x, faceOut.z - startCabinPos.z);
+            commuterMesh.rotation.y = THREE.MathUtils.damp(commuterMesh.rotation.y, outYaw, 8, delta);
+            setCommuterPose(0, 0, true, true);
+          } else if (lt < 3.95) {
+            // Stage 3: Smooth elevator ride between Ground Floor (G) and 2nd Floor (2)!
+            const rideU = THREE.MathUtils.smoothstep((lt - 1.9) / 2.05, 0, 1);
+            sim.liftCabinLocalY = goingUp
+              ? THREE.MathUtils.lerp(1.08, 5.65, rideU)
+              : THREE.MathUtils.lerp(5.65, 1.08, rideU);
+            commuterMesh.position.lerpVectors(startCabinPos, endCabinPos, rideU);
+            setCommuterPose(0, 0, true, true);
+          } else if (lt < 5.25) {
+            // Stage 4: Arrival ding-dong chime, doors slide open & commuter steps out onto destination floor!
+            if (!sim.liftArriveChimeFired) {
+              sim.liftArriveChimeFired = true;
+              st.onLiftChime?.('arrive');
+            }
+            sim.liftCabinLocalY = goingUp ? 5.65 : 1.08;
+            const exitU = THREE.MathUtils.smoothstep((lt - 4.0) / 1.15, 0, 1);
+            commuterMesh.position.lerpVectors(endCabinPos, endExitPos, exitU);
+            const exitYaw = Math.atan2(endExitPos.x - endCabinPos.x, endExitPos.z - endCabinPos.z);
+            commuterMesh.rotation.y = THREE.MathUtils.damp(commuterMesh.rotation.y, exitYaw, 9, delta);
+            setCommuterPose(elapsed * 8.0, 0.36, false, true);
+          } else {
+            // Complete elevator ride cleanly!
+            sim.liftAnimActive = false;
+            sim.liftCabinLocalY = goingUp ? 5.65 : 1.08;
+            commuterMesh.position.copy(endExitPos);
+            st.onLiftRideComplete?.(sim.liftTargetFloor);
+          }
+        } else {
+          // Active shopping or exploring Ground Floor / 2nd Floor Showroom
+          const desiredCabinY = st.interiorZone === 'upper_floor' ? 5.65 : 1.08;
+          sim.liftCabinLocalY = THREE.MathUtils.damp(sim.liftCabinLocalY, desiredCabinY, 3.0, delta);
+
+          const spot = hubAnchors.commuterSpots[st.interiorZone];
+          const distToSpot = commuterMesh.position.distanceTo(spot.pos);
+          // Snap vertically cleanly when switching floors directly via tab so commuter doesn't walk through walls
+          if (Math.abs(commuterMesh.position.y - spot.pos.y) > 1.8) {
+            commuterMesh.position.copy(spot.pos);
+          } else if (distToSpot > 0.14) {
+            // Smoothly walk with shopping basket to the selected shelf or POS Reception desk!
+            const stepMove = Math.min(distToSpot, 3.6 * delta);
+            _walkTo.subVectors(spot.pos, commuterMesh.position).normalize();
+            commuterMesh.position.addScaledVector(_walkTo, stepMove);
+            commuterMesh.position.y = spot.pos.y;
+            const walkYaw = Math.atan2(_walkTo.x, _walkTo.z);
+            commuterMesh.rotation.y = THREE.MathUtils.damp(commuterMesh.rotation.y, walkYaw, 8, delta);
+            setCommuterPose(elapsed * 8.5, 0.42, false, true);
+          } else {
+            commuterMesh.position.lerp(spot.pos, 1 - Math.exp(-8 * delta));
+            const lookYaw = Math.atan2(spot.look.x - spot.pos.x, spot.look.z - spot.pos.z);
+            const browseSway = st.isPickingItem || st.activeDialogueSpeaker ? 0 : Math.sin(elapsed * 0.9) * 0.12;
+            let diffYaw = lookYaw + browseSway - commuterMesh.rotation.y;
+            while (diffYaw > Math.PI) diffYaw -= Math.PI * 2;
+            while (diffYaw < -Math.PI) diffYaw += Math.PI * 2;
+            commuterMesh.rotation.y += diffYaw * (1 - Math.exp(-6 * delta));
+            setCommuterPose(0, 0, true, true);
+
+            if (st.isPickingItem) {
+              const reachAngle = -1.25 + Math.sin(elapsed * 6.2) * 0.28;
+              rightArm.rotation.x = THREE.MathUtils.damp(rightArm.rotation.x, reachAngle, 10, delta);
+              leftArm.rotation.x = THREE.MathUtils.damp(leftArm.rotation.x, -0.52, 8, delta);
+              bodyGrp.position.y = 0.92 + Math.sin(elapsed * 6.2) * 0.025;
+            } else if (st.isCheckingOut) {
+              rightArm.rotation.x = THREE.MathUtils.damp(rightArm.rotation.x, -1.18, 9, delta);
+              leftArm.rotation.x = THREE.MathUtils.damp(leftArm.rotation.x, -0.56, 8, delta);
+            } else if (st.activeDialogueSpeaker === 'passenger') {
+              const askGesture = -0.95 + Math.sin(elapsed * 5.2) * 0.16;
+              rightArm.rotation.x = THREE.MathUtils.damp(rightArm.rotation.x, askGesture, 9, delta);
+            }
           }
         }
       } else {
@@ -2062,11 +2151,30 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
       sunLight.target.position.copy(playerAnchor.position);
       sunLight.target.updateMatrixWorld();
 
-      // 2. ANIMATE SLIDING GLASS DOORS OF TOGUMOGU PARENTING HUB (Open smoothly as commuter reaches steps!)
+      // 2. ANIMATE SLIDING GLASS DOORS & FLOOR G / FLOOR 2 ELEVATOR DOORS + CABIN
       const targetDoorOpen =
         st.tourPhase === 'interior' || (st.tourPhase === 'entering' && sim.phaseTimer >= 2.6) ? 1 : 0;
       sim.doorOpenAmount = THREE.MathUtils.damp(sim.doorOpenAmount, targetDoorOpen, 3.8, delta);
       world.togumoguHub.setDoorOpenAmount(sim.doorOpenAmount);
+
+      let targetLiftG = 0;
+      let targetLift2 = 0;
+      if (sim.liftAnimActive) {
+        const lt = sim.liftTimer;
+        const goingUp = sim.liftTargetFloor === '2';
+        if (lt < 1.15) {
+          if (goingUp) targetLiftG = 1;
+          else targetLift2 = 1;
+        } else if (lt >= 3.95 && lt < 5.25) {
+          if (goingUp) targetLift2 = 1;
+          else targetLiftG = 1;
+        }
+      }
+      sim.liftDoorG = THREE.MathUtils.damp(sim.liftDoorG, targetLiftG, 4.6, delta);
+      sim.liftDoor2 = THREE.MathUtils.damp(sim.liftDoor2, targetLift2, 4.6, delta);
+      world.togumoguHub.setLiftDoorOpenAmount('G', sim.liftDoorG);
+      world.togumoguHub.setLiftDoorOpenAmount('2', sim.liftDoor2);
+      world.togumoguHub.setLiftCabinY(sim.liftCabinLocalY);
 
       // 3. CAMERA CHOREOGRAPHY ACROSS ALL PHASES
       if (st.tourPhase === 'metro_exit') {
@@ -2311,22 +2419,43 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
           st.onTourPhaseChange('interior');
         }
       } else {
-        // INSIDE TOGUMOGU PARENTING HUB (Interactive 360° Look-Around & Multi-Zone Tour!)
+        // INSIDE TOGUMOGU PARENTING HUB (Interactive 360° Look-Around, Multi-Zone Tour & Animated Lift Ride!)
         currentVehicleMesh.visible = true;
-        const zoneAnchor = hubAnchors.zones[st.interiorZone];
-        _desiredCamPos.copy(zoneAnchor.pos);
+        if (sim.liftAnimActive) {
+          const lt = sim.liftTimer;
+          const goingUp = sim.liftTargetFloor === '2';
+          if (lt < 1.85) {
+            const startZone = goingUp ? hubAnchors.zones.lift_stairs : hubAnchors.zones.upper_floor;
+            _desiredCamPos.copy(startZone.pos);
+            _desiredCamLook.copy(startZone.look);
+          } else if (lt < 3.95) {
+            // Smooth camera glide rising/descending alongside the elevator cabin!
+            const rideU = THREE.MathUtils.smoothstep((lt - 1.9) / 2.05, 0, 1);
+            const fromAnchor = goingUp ? hubAnchors.zones.lift_stairs : hubAnchors.zones.upper_floor;
+            const toAnchor = goingUp ? hubAnchors.zones.upper_floor : hubAnchors.zones.lift_stairs;
+            _desiredCamPos.lerpVectors(fromAnchor.pos, toAnchor.pos, rideU);
+            _desiredCamLook.lerpVectors(fromAnchor.look, toAnchor.look, rideU);
+          } else {
+            const endZone = goingUp ? hubAnchors.zones.upper_floor : hubAnchors.zones.lift_stairs;
+            _desiredCamPos.copy(endZone.pos);
+            _desiredCamLook.copy(endZone.look);
+          }
+        } else {
+          const zoneAnchor = hubAnchors.zones[st.interiorZone];
+          _desiredCamPos.copy(zoneAnchor.pos);
 
-        // Apply manual drag yaw/pitch look-around cleanly inside the Hub!
-        _lookDir.subVectors(zoneAnchor.look, zoneAnchor.pos);
-        const cosY = Math.cos(sim.yawLookOffset);
-        const sinY = Math.sin(sim.yawLookOffset);
-        const rx = _lookDir.x * cosY - _lookDir.z * sinY;
-        const rz = _lookDir.x * sinY + _lookDir.z * cosY;
-        _desiredCamLook.set(
-          zoneAnchor.pos.x + rx,
-          zoneAnchor.pos.y + _lookDir.y + sim.pitchLookOffset * 4.5,
-          zoneAnchor.pos.z + rz
-        );
+          // Apply manual drag yaw/pitch look-around cleanly inside the Hub!
+          _lookDir.subVectors(zoneAnchor.look, zoneAnchor.pos);
+          const cosY = Math.cos(sim.yawLookOffset);
+          const sinY = Math.sin(sim.yawLookOffset);
+          const rx = _lookDir.x * cosY - _lookDir.z * sinY;
+          const rz = _lookDir.x * sinY + _lookDir.z * cosY;
+          _desiredCamLook.set(
+            zoneAnchor.pos.x + rx,
+            zoneAnchor.pos.y + _lookDir.y + sim.pitchLookOffset * 4.5,
+            zoneAnchor.pos.z + rz
+          );
+        }
       }
 
       const camLambda =

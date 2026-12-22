@@ -158,6 +158,45 @@ class VoiceNavigator {
     });
   }
 
+  /** Realistic soft elevator arrival ding-dong chime when lift doors open/close */
+  public playLiftChimeSound(direction: 'up' | 'down' | 'arrive' = 'arrive'): void {
+    const ctx = this.ensureAudioContext();
+    if (!ctx || ctx.state !== 'running') return;
+    const now = ctx.currentTime;
+    const notes =
+      direction === 'up'
+        ? [880, 1174.66]
+        : direction === 'down'
+        ? [1046.5, 783.99]
+        : [987.77, 1318.51];
+
+    notes.forEach((freq, idx) => {
+      const start = now + idx * 0.22;
+      const osc = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      overtone.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+      overtone.frequency.setValueAtTime(freq * 2, start);
+      const overGain = ctx.createGain();
+      overGain.gain.setValueAtTime(0.18, start);
+
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.095, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.72);
+
+      osc.connect(gain);
+      overtone.connect(overGain);
+      overGain.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      overtone.start(start);
+      osc.stop(start + 0.75);
+      overtone.stop(start + 0.75);
+    });
+  }
+
   /** Realistic tire brake screech / friction sound when hard-braking in Manual Drive game mode */
   public playBrakeSound(speedKmh = 25, vehicleType: VehicleType = 'car'): void {
     const ctx = this.ensureAudioContext();

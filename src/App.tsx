@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  ArrowUpDown,
   Bell,
   Building2,
   Car,
@@ -221,6 +222,8 @@ export default function App() {
   const [isCheckingOut, setIsCheckingOut] = useState<boolean>(false);
   const [billPaid, setBillPaid] = useState<boolean>(false);
   const [shopDialogue, setShopDialogue] = useState<ShopDialogueBubble | null>(null);
+  const [liftRide, setLiftRide] = useState<{ targetFloor: 'G' | '2'; seq: number } | null>(null);
+  const [isRidingLift, setIsRidingLift] = useState<boolean>(false);
 
   // Leguna stop-and-go state (Stand, Gol Chottor, Khalpar) & ৳10 arrival fare state
   const [legunaStopPause, setLegunaStopPause] = useState<boolean>(false);
@@ -1195,6 +1198,29 @@ export default function App() {
     [cancelShopSequence, pickItemAtZone]
   );
 
+  const handleRideLift = useCallback(
+    (targetFloor: 'G' | '2') => {
+      voiceNavigator.unlockAudio();
+      cancelShopSequence();
+      voiceNavigator.stop();
+      setTourPhase('interior');
+      setIsRidingLift(true);
+      setLiftRide((prev) => ({ targetFloor, seq: (prev?.seq ?? 0) + 1 }));
+    },
+    [cancelShopSequence]
+  );
+
+  const handleLiftRideComplete = useCallback((floor: 'G' | '2') => {
+    setIsRidingLift(false);
+    setInteriorZone(floor === '2' ? 'upper_floor' : 'lift_stairs');
+  }, []);
+
+  const handleLiftChime = useCallback((dir: 'up' | 'down' | 'arrive') => {
+    if (voiceEnabledRef.current) {
+      voiceNavigator.playLiftChimeSound(dir);
+    }
+  }, []);
+
   const handleRestart = (initialMenuStep: MetroMenuStep = 'main') => {
     voiceNavigator.unlockAudio();
     voiceNavigator.stop();
@@ -1217,6 +1243,7 @@ export default function App() {
     setControlMode('auto');
     setMetroMenuStep(initialMenuStep);
     setInteriorZone('lobby');
+    setIsRidingLift(false);
     setBasketItems({ diapers: false, books: false, toys: false });
     setIsPlaying(true);
     setSeekRequest((prev) => ({ t: 0.004, seq: (prev?.seq ?? 0) + 1 }));
@@ -1288,6 +1315,7 @@ export default function App() {
         legunaOccupiedExtraSeats={legunaOccupiedExtraSeats}
         legunaStopActivity={legunaStopActivity}
         legunaHandingCash={legunaHandingCash}
+        liftRide={liftRide}
         isPlaying={isPlaying}
         speedMultiplier={speedMultiplier}
         showRouteRibbon={showRouteRibbon}
@@ -1301,6 +1329,8 @@ export default function App() {
         onObstacleCollision={handleObstacleCollision}
         onManualBrake={handleManualBrake}
         onGameFinish={handleGameFinish}
+        onLiftRideComplete={handleLiftRideComplete}
+        onLiftChime={handleLiftChime}
       />
 
       {/* GAME MODE FLOATING CLOSE-OVERTAKE COMBO TOAST */}
@@ -2255,7 +2285,7 @@ export default function App() {
                       </span>
                     </div>
 
-                    <div className="w-full sm:w-auto grid grid-cols-3 sm:flex items-center gap-1.5 sm:ml-auto">
+                    <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-1.5 sm:ml-auto">
                       <button
                         type="button"
                         onClick={() => {
@@ -2291,6 +2321,26 @@ export default function App() {
                         <span className="sm:hidden">{billPaid ? 'বিল দেখুন' : 'বিল করুন'}</span>
                         <span className="hidden sm:inline">{billPaid ? 'আবার বিল দেখুন' : 'রিসেপশনে বিল করুন'}</span>
                       </button>
+
+                      <button
+                        type="button"
+                        disabled={isRidingLift}
+                        onClick={() => handleRideLift(interiorZone === 'upper_floor' ? 'G' : '2')}
+                        className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg border text-[10px] sm:text-xs font-bold transition-colors whitespace-nowrap ${
+                          isRidingLift
+                            ? 'bg-purple-500/35 border-purple-300/60 text-purple-100 cursor-wait'
+                            : 'bg-purple-600/30 hover:bg-purple-600/45 border-purple-400/45 text-purple-100 cursor-pointer'
+                        }`}
+                      >
+                        <ArrowUpDown className="w-3.5 h-3.5 shrink-0" />
+                        <span>
+                          {isRidingLift
+                            ? 'লিফট চলছে...'
+                            : interiorZone === 'upper_floor'
+                            ? 'লিফটে নিচতলায় (G)'
+                            : 'লিফটে ২য় তলায়'}
+                        </span>
+                      </button>
                     </div>
                   </div>
                 )}
@@ -2301,6 +2351,8 @@ export default function App() {
                     {(
                       [
                         { id: 'lobby', label: billPaid ? 'রিসেপশন ✓' : 'রিসেপশন' },
+                        { id: 'lift_stairs', label: 'সিঁড়ি ও লিফট' },
+                        { id: 'upper_floor', label: '২য় তলা' },
                         { id: 'playzone', label: basketItems.diapers ? 'ডায়াপার ✓' : 'ডায়াপার' },
                         { id: 'lounge', label: basketItems.books ? 'বই ও স্ট্রলার ✓' : 'বই ও স্ট্রলার' },
                         { id: 'shop', label: basketItems.toys ? 'খেলনা ও ডল ✓' : 'খেলনা ও ডল' },

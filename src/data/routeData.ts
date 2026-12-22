@@ -65,7 +65,7 @@ export const LEGUNA_STOPS: LegunaStopSpec[] = [
     helperTextBn: 'ওই একজন, একজন! টগুমগু আসেন, সিট খালি!',
   },
 ];
-export type InteriorZone = 'lobby' | 'playzone' | 'shop' | 'lounge';
+export type InteriorZone = 'lobby' | 'playzone' | 'shop' | 'lounge' | 'lift_stairs' | 'upper_floor';
 export type DriveControlMode = 'auto' | 'manual';
 
 export interface VehicleConfig {
@@ -736,6 +736,26 @@ export const INTERIOR_ZONES: Record<
       'এটি ডান পাশের শিশুদের গল্পের বই ও বোর্ড গেম আইল। বামে হেলানো শেলফে রঙিন ছড়া ও গল্পের বই, ডানে ইউনো ও বোর্ড গেম এবং সামনেই সাদা বেবি স্ট্রলার ও ফিডিং হাই-চেয়ার রাখা আছে।',
     voiceEn:
       'This is the Storybooks and Board Games aisle with slanted illustrated book displays on the left, UNO and family games on the right wall, and a white baby stroller and high chair at the end.',
+  },
+  lift_stairs: {
+    id: 'lift_stairs',
+    nameBn: 'সিঁড়ি ও লিফট লবি',
+    nameEn: 'Stairs & Lift Lobby',
+    descBn: 'বামের মার্বেল দেয়ালে লিফট (নিয়মাবলী ও প্রায়োরিটি অ্যাক্সেস সাইনসহ), ডানে ৭ ধাপের সাদা টাইলস সিঁড়ি ও Explore Upper Floor পোস্টার।',
+    voiceBn:
+      'রিসেপশনের ঠিক পাশেই রয়েছে সিঁড়ি ও লিফট লবি। বাম পাশে মার্বেল দেয়ালের লিফটে উঠে সরাসরি ২য় তলায় যাওয়া যাবে, আর ডান পাশে সাদা টাইলস করা সিঁড়ি ও এক্সপ্লোর আপার ফ্লোর পোস্টার রয়েছে।',
+    voiceEn:
+      'Right beside reception is the Stairs and Lift Lobby. On the left is the grey marble elevator with safety and priority signs, and on the right are the white tiled stairs with the Explore Upper Floor poster.',
+  },
+  upper_floor: {
+    id: 'upper_floor',
+    nameBn: '২য় তলা · আপার ফ্লোর',
+    nameEn: 'Upper Floor Showroom',
+    descBn: 'টগুমগু ২য় তলা: Books, Learning, Stationery, School, Clothes, Beauty এবং Mom Care সেকশন ও ফ্লোর ২ লিফট লবি।',
+    voiceBn:
+      'স্বাগতম টগুমগু ২য় তলায়! এখানে পাবেন বাচ্চাদের বই, লার্নিং কিট, স্টেশনারি, স্কুল ব্যাগ, জামাকাপড় এবং মায়েদের বিউটি ও মম কেয়ার সেকশন।',
+    voiceEn:
+      'Welcome to the ToguMogu Upper Floor! Explore Books, Learning, Stationery, School gear, Clothes, Beauty, and Mom Care sections.',
   },
 };
 
