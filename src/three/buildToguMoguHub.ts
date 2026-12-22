@@ -14,7 +14,8 @@ export interface ToguMoguHubHandles {
   rightDoor: THREE.Mesh;
   destinationPin: THREE.Group;
   setDoorOpenAmount: (open01: number) => void;
-  setLiftDoorOpenAmount: (floor: 'G' | '2', open01: number) => void;
+  setLiftDoorOpenAmount: (floor: 'G' | '2' | '3', open01: number) => void;
+  setCircleDoorOpenAmount: (open01: number) => void;
   setLiftCabinY: (localY: number) => void;
   /** Transforms local hub camera anchors to world coordinates after group is positioned & rotated */
   getWorldAnchors: () => {
@@ -33,7 +34,12 @@ export interface ToguMoguHubHandles {
     liftWaitingG: HubCameraAnchor;
     liftCabinG: HubCameraAnchor;
     liftCabin2: HubCameraAnchor;
+    liftCabin3: HubCameraAnchor;
     liftExit2: HubCameraAnchor;
+    liftExit3: HubCameraAnchor;
+    liftWaiting3: HubCameraAnchor;
+    circleDoorPass: HubCameraAnchor;
+    circleLobbyCam: HubCameraAnchor;
     commuterSpots: Record<InteriorZone, HubCameraAnchor>;
     zones: Record<InteriorZone, HubCameraAnchor>;
     staffHeadWorld: THREE.Vector3;
@@ -84,7 +90,7 @@ function createPottedPalm(): THREE.Group {
  *   topped by the glowing circular ToguMogu Mother-and-Baby emblem
  * - Right dark-obsidian UCB ATM Express Booth + far-right freestanding Map-Pin & 7-brand directory pylon
  * - 6 upper warm sand-beige stories with glowing violet-blue neon "ToguMogu PARENTING HUB" marquee &
- *   all 6 alternating backlit balcony signboards (Family & Kids Shop, KIDLAND, The Circle +, ToguMogu, kids time, ToguMogu daycare)
+ *   all 6 alternating backlit balcony signboards (Family & Kids Shop, KIDLAND, The Circle +, ToguMogu, ToguMogu Pathshala, ToguMogu daycare)
  * - Right-center bright off-white aluminum vertical glass stair/lift tower + cantilevered corner louvered bays
  * - Full walkable ground-floor interior (Reception, Kids Playzone & Daycare, Baby & Book Store, Parenting Lounge)
  *   right behind the animated sliding glass doors!
@@ -669,33 +675,36 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
   const upperBaseY = 5.42;
   const upperH = 22.8; // Y = 5.42 .. 28.22
 
-  // --- A. MAIN BUILDING STRUCTURAL SHELL (HOLLOWED FLOOR 2: Y=5.42..9.40, SOLID CORE ABOVE Y=9.40) ---
+  // --- A. MAIN BUILDING STRUCTURAL SHELL (HOLLOWED FLOORS 2 & 3: Y=5.42..13.45, SOLID CORE ABOVE Y=13.45) ---
   const fl2ClearTopY = 9.4;
-  const upperSolidH = upperBaseY + upperH - fl2ClearTopY; // Y = 9.40 .. 28.22
+  const fl3ClearTopY = 13.45;
+  const upperSolidH = upperBaseY + upperH - fl3ClearTopY; // Y = 13.45 .. 28.22
   const mainBackCore = new THREE.Mesh(
     new THREE.BoxGeometry(20.6, upperSolidH, 13.0),
     beigeCladdingMat
   );
-  mainBackCore.position.set(0.4, fl2ClearTopY + upperSolidH * 0.5, -1.5);
+  mainBackCore.position.set(0.4, fl3ClearTopY + upperSolidH * 0.5, -1.5);
   mainBackCore.castShadow = true;
   mainBackCore.receiveShadow = true;
   group.add(mainBackCore);
 
-  // Thin exterior beige perimeter walls enclosing the hollowed 2nd Floor (keeps 7-story silhouette 100% identical!)
-  const fl2WallH = fl2ClearTopY - upperBaseY; // 3.98m
-  const fl2WallMidY = upperBaseY + fl2WallH * 0.5;
-  const fl2BackShell = new THREE.Mesh(new THREE.BoxGeometry(20.6, fl2WallH, 0.35), beigeCladdingMat);
-  fl2BackShell.position.set(0.4, fl2WallMidY, -7.82);
+  // Thin exterior beige perimeter walls enclosing the hollowed 2nd & 3rd Floors (keeps 7-story silhouette 100% identical!)
+  const fl23WallH = fl3ClearTopY - upperBaseY; // 8.03m
+  const fl23WallMidY = upperBaseY + fl23WallH * 0.5;
+  const fl2BackShell = new THREE.Mesh(new THREE.BoxGeometry(20.6, fl23WallH, 0.35), beigeCladdingMat);
+  fl2BackShell.position.set(0.4, fl23WallMidY, -7.82);
   fl2BackShell.castShadow = true;
-  const fl2LeftShell = new THREE.Mesh(new THREE.BoxGeometry(0.35, fl2WallH, 13.0), beigeCladdingMat);
-  fl2LeftShell.position.set(-9.72, fl2WallMidY, -1.5);
+  const fl2LeftShell = new THREE.Mesh(new THREE.BoxGeometry(0.35, fl23WallH, 13.0), beigeCladdingMat);
+  fl2LeftShell.position.set(-9.72, fl23WallMidY, -1.5);
   fl2LeftShell.castShadow = true;
-  const fl2RightShell = new THREE.Mesh(new THREE.BoxGeometry(0.35, fl2WallH, 13.0), beigeCladdingMat);
-  fl2RightShell.position.set(10.52, fl2WallMidY, -1.5);
+  const fl2RightShell = new THREE.Mesh(new THREE.BoxGeometry(0.35, fl23WallH, 13.0), beigeCladdingMat);
+  fl2RightShell.position.set(10.52, fl23WallMidY, -1.5);
   fl2RightShell.castShadow = true;
-  const fl2FrontRightShell = new THREE.Mesh(new THREE.BoxGeometry(8.5, fl2WallH, 0.35), beigeCladdingMat);
-  fl2FrontRightShell.position.set(6.45, fl2WallMidY, frontZ - 0.55);
-  group.add(fl2BackShell, fl2LeftShell, fl2RightShell, fl2FrontRightShell);
+  const fl2FrontRightShell = new THREE.Mesh(new THREE.BoxGeometry(8.5, fl23WallH, 0.35), beigeCladdingMat);
+  fl2FrontRightShell.position.set(6.45, fl23WallMidY, frontZ - 0.55);
+  const fl3FrontLeftShell = new THREE.Mesh(new THREE.BoxGeometry(12.2, fl3ClearTopY - fl2ClearTopY, 0.35), beigeCladdingMat);
+  fl3FrontLeftShell.position.set(-3.55, fl2ClearTopY + (fl3ClearTopY - fl2ClearTopY) * 0.5, frontZ - 0.55);
+  group.add(fl2BackShell, fl2LeftShell, fl2RightShell, fl2FrontRightShell, fl3FrontLeftShell);
 
   // Left vertical sand-beige structural architectural wing framing the stacked balconies
   const leftFin = new THREE.Mesh(new THREE.BoxGeometry(1.1, upperH + 0.4, 2.2), beigeCladdingMat);
@@ -1842,11 +1851,13 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
     return { leftDoor: dLeft, rightDoor: dRight };
   };
 
+  const thirdFloorY = 9.65;
   const liftPortalG = buildLiftPortal(floorY, textures.tmLiftDisplayG);
   const liftPortal2 = buildLiftPortal(upperFloorY, textures.tmLiftDisplay2);
+  const liftPortal3 = buildLiftPortal(thirdFloorY, textures.tmLiftDisplay3);
 
-  // Continuous vertical elevator shaft backing behind the doors (G through Floor 2!)
-  const shaftTotalH = upperFloorY + 3.55 - floorY;
+  // Continuous vertical elevator shaft backing behind the doors (G through Floor 3!)
+  const shaftTotalH = thirdFloorY + 3.55 - floorY;
   const shaftMidY = floorY + shaftTotalH * 0.5;
   const shaftBack = new THREE.Mesh(new THREE.BoxGeometry(0.16, shaftTotalH, 1.56), darkShaftMat);
   shaftBack.position.set(6.58, shaftMidY, liftCenterZ);
@@ -2183,6 +2194,687 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
   group.add(fl2Grp);
 
   // =========================================================================
+  // 4D. HOLLOWED 3RD FLOOR: "THE CIRCLE — CAFE & COMMUNITY SPACE" (Y = 9.65..13.25)
+  //     Matched to ALL 11 real photos: Lift Lobby, Mural Amphitheater, NESCAFÉ Bar,
+  //     Tasu's Counter, Coca-Cola Fridge, Polar Freezer, TV Fluted Wall, Carrom, Chess & Rug Stage!
+  // =========================================================================
+  const fl3Grp = new THREE.Group();
+  const fl3CeilY = 13.25;
+  const walnutMat = new THREE.MeshStandardMaterial({ color: 0x47281c, roughness: 0.62 });
+  const warmCreamMat = new THREE.MeshStandardMaterial({ color: 0xf4eee2, roughness: 0.78 });
+  const peachArchMat = new THREE.MeshStandardMaterial({ color: 0xe6a888, roughness: 0.74 });
+  const flutedCreamMat = new THREE.MeshStandardMaterial({ map: textures.tmFlutedCreamWall, roughness: 0.68 });
+  const chairBlackMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.55 });
+  const chromeLegMat = new THREE.MeshStandardMaterial({ color: 0xd4d4d8, roughness: 0.25, metalness: 0.85 });
+
+  // Polished warm cream porcelain tile floor
+  const fl3Floor = new THREE.Mesh(new THREE.PlaneGeometry(20.0, 13.4), lobbyFloorTileMat);
+  fl3Floor.rotation.x = -Math.PI / 2;
+  fl3Floor.position.set(0.4, thirdFloorY, -0.95);
+  fl3Floor.receiveShadow = true;
+  fl3Grp.add(fl3Floor);
+
+  // Bright off-white ceiling + recessed warm lighting
+  const fl3Ceil = new THREE.Mesh(
+    new THREE.PlaneGeometry(20.0, 13.4),
+    new THREE.MeshStandardMaterial({ color: 0xfaf8f5, roughness: 0.85, side: THREE.DoubleSide })
+  );
+  fl3Ceil.rotation.x = Math.PI / 2;
+  fl3Ceil.position.set(0.4, fl3CeilY, -0.95);
+  fl3Grp.add(fl3Ceil);
+
+  // Interior walls (split back wall around X = 0.26..1.18 to carve out the real recessed washroom goli!)
+  const fl3BackWallL = new THREE.Mesh(new THREE.PlaneGeometry(9.81, 3.7), warmCreamMat);
+  fl3BackWallL.position.set(-4.645, thirdFloorY + 1.85, -7.62);
+  const fl3BackWallR = new THREE.Mesh(new THREE.PlaneGeometry(9.17, 3.7), warmCreamMat);
+  fl3BackWallR.position.set(5.765, thirdFloorY + 1.85, -7.62);
+  const fl3GoliLintel = new THREE.Mesh(new THREE.BoxGeometry(0.94, 1.15, 0.16), warmCreamMat);
+  fl3GoliLintel.position.set(0.72, thirdFloorY + 3.125, -7.62);
+  const fl3RightWall = new THREE.Mesh(new THREE.PlaneGeometry(13.4, 3.7), warmCreamMat);
+  fl3RightWall.rotation.y = -Math.PI / 2;
+  fl3RightWall.position.set(10.32, thirdFloorY + 1.85, -0.95);
+  const fl3FrontWall = new THREE.Mesh(new THREE.PlaneGeometry(19.9, 3.7), warmCreamMat);
+  fl3FrontWall.rotation.y = Math.PI;
+  fl3FrontWall.position.set(0.4, thirdFloorY + 1.85, 5.5);
+  fl3Grp.add(fl3BackWallL, fl3BackWallR, fl3GoliLintel, fl3RightWall, fl3FrontWall);
+
+  // Bright daylight balcony glass windows along left wall (X = -9.52) matching Photos 1 & 7!
+  const balconyFrame = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.7, 13.4), darkMetalMat);
+  balconyFrame.position.set(-9.52, thirdFloorY + 1.85, -0.95);
+  const skyPane = new THREE.Mesh(
+    new THREE.PlaneGeometry(12.6, 3.2),
+    new THREE.MeshStandardMaterial({
+      color: 0xe0f2fe,
+      emissive: 0xbae6fd,
+      emissiveIntensity: 0.55,
+      roughness: 0.1,
+    })
+  );
+  skyPane.rotation.y = Math.PI / 2;
+  skyPane.position.set(-9.4, thirdFloorY + 1.72, -0.95);
+  fl3Grp.add(balconyFrame, skyPane);
+  // Dark aluminum window mullions across balcony glass
+  for (let mz = -5.5; mz <= 4.0; mz += 2.35) {
+    const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.12, 3.4, 0.1), darkMetalMat);
+    mullion.position.set(-9.36, thirdFloorY + 1.75, mz);
+    fl3Grp.add(mullion);
+  }
+
+  // Warm inviting café lighting across Floor 3
+  const fl3LightMain = new THREE.PointLight(0xfff5e0, 2.0, 24);
+  fl3LightMain.position.set(-0.8, fl3CeilY - 0.6, -1.0);
+  const fl3LightCounter = new THREE.PointLight(0xffe4c4, 1.6, 16);
+  fl3LightCounter.position.set(5.2, fl3CeilY - 0.5, -3.5);
+  const fl3LightGames = new THREE.PointLight(0xe0f2fe, 1.5, 16);
+  fl3LightGames.position.set(-6.0, fl3CeilY - 0.6, -0.8);
+  fl3Grp.add(fl3LightMain, fl3LightCounter, fl3LightGames);
+
+  // --- A. FLOOR 3 LIFT LOBBY: RED "The Circle" ON LEFT WALL (+Z) + WALNUT ARCHED-GLASS DOOR DIRECTLY IN FRONT (-X) ---
+  // Enclosed clean white elevator vestibule connecting lift jambs (X=4.9) to door wall (X=3.42)
+  const lobbyLeftWall = new THREE.Mesh(new THREE.BoxGeometry(1.56, 3.65, 0.14), lobbyWallCreamMat);
+  lobbyLeftWall.position.set(4.18, thirdFloorY + 1.825, 4.62);
+  const lobbyLeftPlinth = new THREE.Mesh(
+    new THREE.BoxGeometry(1.56, 0.12, 0.04),
+    new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.55 })
+  );
+  lobbyLeftPlinth.position.set(4.18, thirdFloorY + 0.06, 4.53);
+  const lobbyRightWall = new THREE.Mesh(new THREE.BoxGeometry(0.96, 3.65, 0.14), lobbyWallCreamMat);
+  lobbyRightWall.position.set(3.88, thirdFloorY + 1.825, 2.62);
+  // White wall on LEFT when stepping out of lift (facing -X -> left is +Z, facing -Z)
+  const circleLobbySign = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.36, 0.72),
+    new THREE.MeshStandardMaterial({ map: textures.tmCircleWallLogo, roughness: 0.42 })
+  );
+  circleLobbySign.rotation.y = Math.PI;
+  circleLobbySign.position.set(4.18, thirdFloorY + 1.92, 4.54);
+  fl3Grp.add(lobbyLeftWall, lobbyLeftPlinth, lobbyRightWall, circleLobbySign);
+
+  // Door wall directly in front of the lift (X=3.42, facing +X toward lift)
+  const doorWallTop = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.2, 2.12), lobbyWallCreamMat);
+  doorWallTop.position.set(3.42, thirdFloorY + 3.05, 3.62);
+  const doorWallN = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.48, 0.28), lobbyWallCreamMat);
+  doorWallN.position.set(3.42, thirdFloorY + 1.24, 2.69);
+  const doorWallS = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.48, 0.58), lobbyWallCreamMat);
+  doorWallS.position.set(3.42, thirdFloorY + 1.24, 4.38);
+  fl3Grp.add(doorWallTop, doorWallN, doorWallS);
+
+  // Walnut entrance door with tall pill/arched glass window, hinged on north jamb (X=3.42, Z=2.87) swinging INWARD (-X)
+  const circleDoorShape = new THREE.Shape();
+  circleDoorShape.moveTo(0, 0);
+  circleDoorShape.lineTo(1.16, 0);
+  circleDoorShape.lineTo(1.16, 2.38);
+  circleDoorShape.lineTo(0, 2.38);
+  circleDoorShape.closePath();
+
+  const glassHole = new THREE.Path();
+  const gx = 0.48;
+  const gr = 0.26;
+  const gyBot = 0.72;
+  const gyTop = 1.76;
+  glassHole.absarc(gx, gyBot, gr, Math.PI, Math.PI * 2, false);
+  glassHole.lineTo(gx + gr, gyTop);
+  glassHole.absarc(gx, gyTop, gr, 0, Math.PI, false);
+  glassHole.lineTo(gx - gr, gyBot);
+  circleDoorShape.holes.push(glassHole);
+
+  const circleDoorGeo = new THREE.ExtrudeGeometry(circleDoorShape, {
+    depth: 0.06,
+    bevelEnabled: false,
+    curveSegments: 16,
+  });
+  const circleDoorPanel = new THREE.Mesh(circleDoorGeo, walnutMat);
+  circleDoorPanel.rotation.y = -Math.PI / 2;
+  circleDoorPanel.position.set(0.03, 0, 0);
+
+  const pillGlassShape = new THREE.Shape();
+  pillGlassShape.absarc(gx, gyBot, gr - 0.005, Math.PI, Math.PI * 2, false);
+  pillGlassShape.lineTo(gx + gr - 0.005, gyTop);
+  pillGlassShape.absarc(gx, gyTop, gr - 0.005, 0, Math.PI, false);
+  pillGlassShape.lineTo(gx - gr + 0.005, gyBot);
+  const doorGlass = new THREE.Mesh(
+    new THREE.ShapeGeometry(pillGlassShape, 16),
+    new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      transparent: true,
+      opacity: 0.3,
+      roughness: 0.08,
+      metalness: 0.1,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    })
+  );
+  doorGlass.rotation.y = -Math.PI / 2;
+  doorGlass.position.set(0.0, 0, 0);
+
+  const doorPullOuter = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.56, 0.055), chairBlackMat);
+  doorPullOuter.position.set(0.08, 1.18, 0.90);
+  const doorPullInner = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.56, 0.055), chairBlackMat);
+  doorPullInner.position.set(-0.08, 1.18, 0.90);
+  const doorLockKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.06, 12), brushedSteelMat);
+  doorLockKnob.rotation.z = Math.PI / 2;
+  doorLockKnob.position.set(0.055, 1.06, 1.03);
+
+  const circleDoorPivot = new THREE.Group();
+  circleDoorPivot.position.set(3.42, thirdFloorY, 2.87);
+  circleDoorPivot.add(circleDoorPanel, doorGlass, doorPullOuter, doorPullInner, doorLockKnob);
+
+  // Crisp flanking walnut doorframe trim + lobby carpet mat joining lift mat straight to door!
+  const circleJambN = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.46, 0.1), walnutMat);
+  circleJambN.position.set(3.42, thirdFloorY + 1.23, 2.82);
+  const circleJambS = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.46, 0.1), walnutMat);
+  circleJambS.position.set(3.42, thirdFloorY + 1.23, 4.08);
+  const circleJambTop = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 1.36), walnutMat);
+  circleJambTop.position.set(3.42, thirdFloorY + 2.44, 3.45);
+  const circleLobbyMat = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.025, 1.18), darkMatFloor);
+  circleLobbyMat.position.set(3.88, thirdFloorY + 0.014, 3.46);
+  fl3Grp.add(circleDoorPivot, circleJambN, circleJambS, circleJambTop, circleLobbyMat);
+
+  // Subtle decorative guard wall on Floor 3 beside lift lobby
+  const fl3LiftGuard = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.05, 0.92), warmCreamMat);
+  fl3LiftGuard.position.set(5.2, thirdFloorY + 0.52, 5.12);
+  fl3Grp.add(fl3LiftGuard);
+
+  // --- B. GIANT TV ON CREAM FLUTED ARCH WALL + RECESSED WASHROOM CORRIDOR (GOLI) BETWEEN TV & TASU'S ---
+  const tvWallBackdrop = new THREE.Mesh(new THREE.BoxGeometry(3.98, 2.95, 0.18), flutedCreamMat);
+  tvWallBackdrop.position.set(-2.35, thirdFloorY + 1.48, -7.48);
+  const tvScreen = new THREE.Mesh(
+    new THREE.BoxGeometry(3.05, 1.7, 0.1),
+    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.12, metalness: 0.65 })
+  );
+  tvScreen.position.set(-2.35, thirdFloorY + 1.66, -7.32);
+  // Subtle faint "The Circle" header text above the TV arch wall (matches TV photo!)
+  const tvHeaderSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.15, 0.46),
+    new THREE.MeshStandardMaterial({ map: textures.tmCircleHeader, roughness: 0.8 })
+  );
+  tvHeaderSign.position.set(-2.35, thirdFloorY + 3.22, -7.56);
+  // Ceiling cassette AC unit centered above TV area
+  const acCassette = new THREE.Mesh(
+    new THREE.BoxGeometry(0.95, 0.14, 0.95),
+    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.5 })
+  );
+  acCassette.position.set(-2.15, fl3CeilY - 0.08, -5.65);
+  // Cream pier between TV fluted wall & washroom goli (with tiny wall switch plate!)
+  const tvRightPier = new THREE.Mesh(new THREE.BoxGeometry(0.62, 3.65, 0.2), warmCreamMat);
+  tvRightPier.position.set(-0.05, thirdFloorY + 1.825, -7.48);
+  const wallSwitch = new THREE.Mesh(
+    new THREE.BoxGeometry(0.11, 0.11, 0.02),
+    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
+  );
+  wallSwitch.position.set(0.02, thirdFloorY + 1.28, -7.37);
+  fl3Grp.add(tvWallBackdrop, tvScreen, tvHeaderSign, acCassette, tvRightPier, wallSwitch);
+
+  // Recessed Washroom Corridor (Goli) — X = 0.26 .. 1.18, receding north Z = -7.62 .. -9.45
+  const goliLeft = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.65, 1.92), warmCreamMat);
+  goliLeft.position.set(0.24, thirdFloorY + 1.825, -8.56);
+  const goliRight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.65, 1.92), warmCreamMat);
+  goliRight.position.set(1.2, thirdFloorY + 1.825, -8.56);
+  const goliBack = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.65, 0.14), warmCreamMat);
+  goliBack.position.set(0.72, thirdFloorY + 1.825, -9.46);
+  const goliFloor = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.12, 1.92), lobbyFloorTileMat);
+  goliFloor.position.set(0.72, thirdFloorY - 0.06, -8.56);
+  const goliCeil = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.14, 1.92), warmCreamMat);
+  goliCeil.position.set(0.72, fl3CeilY + 0.02, -8.56);
+  const goliWashroomDoor = new THREE.Mesh(new THREE.BoxGeometry(0.76, 2.18, 0.08), walnutMat);
+  goliWashroomDoor.position.set(0.72, thirdFloorY + 1.09, -9.35);
+  const goliDoorHandle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.035, 0.08), brushedSteelMat);
+  goliDoorHandle.position.set(0.96, thirdFloorY + 1.02, -9.29);
+  const washroomSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.84, 0.26),
+    new THREE.MeshStandardMaterial({ map: textures.tmWashroomSign, roughness: 0.36 })
+  );
+  washroomSign.position.set(0.72, thirdFloorY + 2.48, -7.52);
+  const goliLight = new THREE.PointLight(0xffe8c2, 1.1, 4.5);
+  goliLight.position.set(0.72, thirdFloorY + 2.85, -8.42);
+  fl3Grp.add(
+    goliLeft,
+    goliRight,
+    goliBack,
+    goliFloor,
+    goliCeil,
+    goliWashroomDoor,
+    goliDoorHandle,
+    washroomSign,
+    goliLight
+  );
+
+  // --- C. RIGHT-TO-LEFT COUNTER SEQUENCE: NESCAFÉ -> PILLAR -> WHITE BILLING RECEPTION -> TASU'S KITCHEN -> WASHROOM GOLI ---
+  const darkMarbleMat = new THREE.MeshStandardMaterial({
+    color: 0x4b5563,
+    roughness: 0.24,
+    metalness: 0.16,
+  });
+
+  // 1) TASU'S KITCHEN (Immediately right of the washroom goli!): walnut return wall w/ glowing blue circular logo + half-wall pass-through + blue Walton fridge
+  const tasusReturnWall = new THREE.Mesh(new THREE.BoxGeometry(0.88, 3.65, 1.85), walnutMat);
+  tasusReturnWall.position.set(1.62, thirdFloorY + 1.825, -6.72);
+  const tasusSign = new THREE.Mesh(
+    new THREE.CircleGeometry(0.4, 24),
+    new THREE.MeshStandardMaterial({
+      map: textures.tmTasusLogo,
+      emissive: 0x38bdf8,
+      emissiveMap: textures.tmTasusLogo,
+      emissiveIntensity: 0.62,
+      roughness: 0.25,
+    })
+  );
+  tasusSign.position.set(1.62, thirdFloorY + 2.52, -5.78);
+  const tasusPoster = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.32, 0.42),
+    new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.45 })
+  );
+  tasusPoster.position.set(1.62, thirdFloorY + 1.66, -5.785);
+  // Blue UV insect killer lamp mounted high near Tasu's wall corner (visible at top-right of TV photo!)
+  const bugZap = new THREE.Mesh(
+    new THREE.BoxGeometry(0.36, 0.22, 0.14),
+    new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 1.5,
+      roughness: 0.2,
+    })
+  );
+  bugZap.position.set(1.24, thirdFloorY + 3.22, -6.02);
+
+  // Dark walnut half-wall pass-through & overhead walnut fascia
+  const tasusHalfWall = new THREE.Mesh(new THREE.BoxGeometry(1.04, 1.06, 0.18), walnutMat);
+  tasusHalfWall.position.set(2.58, thirdFloorY + 0.53, -6.08);
+  const tasusHeader = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.72, 0.24), walnutMat);
+  tasusHeader.position.set(2.58, thirdFloorY + 3.28, -6.16);
+  const tasusPartitionR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.65, 1.55), warmCreamMat);
+  tasusPartitionR.position.set(3.08, thirdFloorY + 1.825, -6.62);
+
+  // Inside Tasu's kitchen: bright blue-lit Walton glass beverage fridge + black oven cabinet
+  const waltonFridgeBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.72, 0.54), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35 }));
+  waltonFridgeBody.position.set(2.74, thirdFloorY + 0.86, -7.08);
+  const waltonFridgeGlass = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.46, 1.24),
+    new THREE.MeshStandardMaterial({
+      color: 0xdbeafe,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 0.78,
+      roughness: 0.18,
+    })
+  );
+  waltonFridgeGlass.position.set(2.74, thirdFloorY + 0.92, -6.8);
+  const waltonHeader = new THREE.Mesh(
+    new THREE.BoxGeometry(0.56, 0.24, 0.56),
+    new THREE.MeshStandardMaterial({ color: 0x1d4ed8, emissive: 0x2563eb, emissiveIntensity: 0.45, roughness: 0.25 })
+  );
+  waltonHeader.position.set(2.74, thirdFloorY + 1.66, -7.08);
+  const kitchenBlackCab = new THREE.Mesh(new THREE.BoxGeometry(0.44, 1.25, 0.52), chairBlackMat);
+  kitchenBlackCab.position.set(2.26, thirdFloorY + 0.625, -7.08);
+  fl3Grp.add(
+    tasusReturnWall,
+    tasusSign,
+    tasusPoster,
+    bugZap,
+    tasusHalfWall,
+    tasusHeader,
+    tasusPartitionR,
+    waltonFridgeBody,
+    waltonFridgeGlass,
+    waltonHeader,
+    kitchenBlackCab
+  );
+
+  // 2) RECEPTION / BILLING COUNTER (Center): Dark veined marble side shelf + Curved white fluted counter + white backdrop cabinet
+  const billingSideShelf = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.9, 0.56), darkMarbleMat);
+  billingSideShelf.position.set(3.46, thirdFloorY + 0.45, -5.78);
+  const posPrinter = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.22), chairBlackMat);
+  posPrinter.position.set(3.34, thirdFloorY + 0.99, -5.72);
+  const billingThermos = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.26, 10), brushedSteelMat);
+  billingThermos.position.set(3.66, thirdFloorY + 1.03, -5.74);
+
+  const billingBackdrop = new THREE.Mesh(
+    new THREE.BoxGeometry(1.48, 3.65, 0.24),
+    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.65 })
+  );
+  billingBackdrop.position.set(4.18, thirdFloorY + 1.825, -7.25);
+
+  const tasusCounter = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.68, 0.68, 1.04, 20, 1, false, -Math.PI * 0.5, Math.PI),
+    flutedCreamMat
+  );
+  tasusCounter.position.set(4.18, thirdFloorY + 0.52, -5.58);
+  const billingTop = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.7, 0.7, 0.06, 20, 1, false, -Math.PI * 0.5, Math.PI),
+    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 })
+  );
+  billingTop.position.set(4.18, thirdFloorY + 1.06, -5.58);
+  fl3Grp.add(billingSideShelf, posPrinter, billingThermos, billingBackdrop, tasusCounter, billingTop);
+
+  // Cream structural pillar separating Billing Counter & NESCAFÉ bar (with notice sheets near top)
+  const counterPillar = new THREE.Mesh(new THREE.BoxGeometry(0.56, 3.65, 0.56), warmCreamMat);
+  counterPillar.position.set(5.12, thirdFloorY + 1.825, -4.68);
+  const pillarNotice = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.28, 0.2),
+    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 })
+  );
+  pillarNotice.position.set(5.12, thirdFloorY + 2.48, -4.39);
+  fl3Grp.add(counterPillar, pillarNotice);
+
+  // 3) NESCAFÉ COFFEE BAR (Right side): dark chalkboard backwall + walnut/LED front counter + red KitKat dispenser
+  const nesBack = new THREE.Mesh(
+    new THREE.BoxGeometry(4.1, 2.8, 0.16),
+    new THREE.MeshStandardMaterial({ map: textures.tmNescafeBackwall, roughness: 0.5 })
+  );
+  nesBack.position.set(7.05, thirdFloorY + 1.55, -7.32);
+  const nesFront = new THREE.Mesh(
+    new THREE.BoxGeometry(3.85, 1.08, 0.72),
+    [
+      walnutMat,
+      walnutMat,
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35 }),
+      walnutMat,
+      new THREE.MeshStandardMaterial({
+        map: textures.tmNescafeCounter,
+        emissive: 0xf59e0b,
+        emissiveMap: textures.tmNescafeCounter,
+        emissiveIntensity: 0.28,
+        roughness: 0.38,
+      }),
+      walnutMat,
+    ]
+  );
+  nesFront.position.set(7.05, thirdFloorY + 0.54, -5.55);
+  // Red KitKat vending machine on counter left (visible right of cream pillar!)
+  const kitkatBox = new THREE.Mesh(
+    new THREE.BoxGeometry(0.54, 0.78, 0.42),
+    new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.32 })
+  );
+  kitkatBox.position.set(5.68, thirdFloorY + 1.46, -5.52);
+  // Coffee espresso machine
+  const espressoBox = new THREE.Mesh(
+    new THREE.BoxGeometry(0.58, 0.62, 0.48),
+    chairBlackMat
+  );
+  espressoBox.position.set(6.42, thirdFloorY + 1.38, -5.85);
+  // Paper coffee cups
+  for (let cp = 0; cp < 2; cp++) {
+    const cup = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.04, 0.13, 10),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 })
+    );
+    cup.position.set(7.05 + cp * 0.22, thirdFloorY + 1.15, -5.36);
+    fl3Grp.add(cup);
+  }
+  // NESCAFÉ blue overhead LED strip
+  const nesLed = new THREE.Mesh(
+    new THREE.BoxGeometry(3.85, 0.06, 0.12),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.4 })
+  );
+  nesLed.position.set(7.05, thirdFloorY + 2.86, -5.55);
+  fl3Grp.add(nesBack, nesFront, kitkatBox, espressoBox, nesLed);
+
+  // --- D. RIGHT WALL: COCA-COLA FRIDGE, POLAR FREEZER & STEPPED WOODEN AMPHITHEATER + MURAL (Photos 4 & 10) ---
+  const cokeFridge = new THREE.Mesh(
+    new THREE.BoxGeometry(0.76, 1.98, 0.78),
+    [
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 }),
+      new THREE.MeshStandardMaterial({
+        map: textures.tmCocaColaFridge,
+        emissive: 0xe0f2fe,
+        emissiveMap: textures.tmCocaColaFridge,
+        emissiveIntensity: 0.32,
+        roughness: 0.2,
+      }),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 }),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 }),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 }),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 }),
+    ]
+  );
+  cokeFridge.position.set(9.75, thirdFloorY + 0.99, -3.95);
+
+  const polarFreezer = new THREE.Mesh(
+    new THREE.BoxGeometry(0.78, 0.88, 1.25),
+    [
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 }),
+      new THREE.MeshStandardMaterial({ map: textures.tmPolarFreezer, roughness: 0.3 }),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 }),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 }),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 }),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 }),
+    ]
+  );
+  polarFreezer.position.set(9.72, thirdFloorY + 0.44, -2.65);
+  fl3Grp.add(cokeFridge, polarFreezer);
+
+  // 3-tier warm walnut wooden amphitheater steps along right wall (Z = -1.6 .. +2.4)
+  for (let tier = 0; tier < 3; tier++) {
+    const step = new THREE.Mesh(
+      new THREE.BoxGeometry(1.65 - tier * 0.46, 0.34, 4.15),
+      walnutMat
+    );
+    step.position.set(9.35 + tier * 0.23, thirdFloorY + 0.17 + tier * 0.34, 0.45);
+    step.receiveShadow = true;
+    fl3Grp.add(step);
+  }
+  // Sage green & cream throw pillows scattered neatly on the wooden amphitheater steps
+  const pillowSage = new THREE.MeshStandardMaterial({ color: 0x86a397, roughness: 0.88 });
+  const pillowCream = new THREE.MeshStandardMaterial({ color: 0xf5f0e6, roughness: 0.88 });
+  const pillowCoral = new THREE.MeshStandardMaterial({ color: 0xea8c70, roughness: 0.88 });
+  const pillowSpecs: [number, number, number, THREE.Material][] = [
+    [9.6, thirdFloorY + 1.18, -1.05, pillowCream],
+    [9.6, thirdFloorY + 1.18, 0.45, pillowCream],
+    [9.6, thirdFloorY + 1.18, 1.95, pillowCream],
+    [9.02, thirdFloorY + 0.82, -0.35, pillowSage],
+    [9.02, thirdFloorY + 0.82, 1.15, pillowCoral],
+    [8.55, thirdFloorY + 0.48, 0.15, pillowSage],
+  ];
+  for (const [px, py, pz, mat] of pillowSpecs) {
+    const pil = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.36, 0.42), mat);
+    pil.position.set(px, py, pz);
+    pil.rotation.z = -0.18;
+    fl3Grp.add(pil);
+  }
+
+  // HUGE Iconic "The Circle — Cafe & Community Space" Illustrated Wall Mural (Photo 10!)
+  const circleMural = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.4, 1.98),
+    new THREE.MeshStandardMaterial({ map: textures.tmCircleMural, roughness: 0.46 })
+  );
+  circleMural.rotation.y = -Math.PI / 2;
+  circleMural.position.set(10.16, thirdFloorY + 2.08, 0.45);
+  fl3Grp.add(circleMural);
+
+  // --- E. LEFT SIDE: 3 PEACH ARCHES, COLORFUL WOVEN RUG STAGE & FOLDING CARROM BOARD (Photos 1 & 7) ---
+  // Raised dark walnut floor platform covered with colorful Bangladeshi woven rug
+  const rugStage = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.24, 3.85), walnutMat);
+  rugStage.position.set(-6.95, thirdFloorY + 0.12, -3.55);
+  const wovenRugTop = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.2, 3.45),
+    new THREE.MeshStandardMaterial({ map: textures.tmWovenRug, roughness: 0.9 })
+  );
+  wovenRugTop.rotation.x = -Math.PI / 2;
+  wovenRugTop.position.set(-6.95, thirdFloorY + 0.255, -3.55);
+  // Small wooden triangle stool on rug stage
+  const rugStool = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.48), oakWoodMat);
+  rugStool.position.set(-6.95, thirdFloorY + 0.46, -3.55);
+  fl3Grp.add(rugStage, wovenRugTop, rugStool);
+
+  // 3 Coral-Peach decorative recessed wall arches behind rug stage
+  for (let a = 0; a < 3; a++) {
+    const ax = -8.15 + a * 1.45;
+    const archBack = new THREE.Mesh(new THREE.BoxGeometry(1.08, 2.35, 0.12), flutedCreamMat);
+    archBack.position.set(ax, thirdFloorY + 1.35, -7.45);
+    const archFrameL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.55, 0.22), peachArchMat);
+    archFrameL.position.set(ax - 0.62, thirdFloorY + 1.42, -7.42);
+    const archFrameTop = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.28, 0.22), peachArchMat);
+    archFrameTop.position.set(ax, thirdFloorY + 2.65, -7.42);
+    fl3Grp.add(archBack, archFrameL, archFrameTop);
+  }
+
+  // Wooden Carrom Board on metallic X-frame folding legs (Photo 7!)
+  const carromGrp = new THREE.Group();
+  carromGrp.position.set(-5.85, thirdFloorY, -0.35);
+  const cTop = new THREE.Mesh(
+    new THREE.BoxGeometry(1.08, 0.08, 1.08),
+    [
+      walnutMat,
+      walnutMat,
+      new THREE.MeshStandardMaterial({ map: textures.tmCarromBoard, roughness: 0.34 }),
+      walnutMat,
+      walnutMat,
+      walnutMat,
+    ]
+  );
+  cTop.position.y = 0.78;
+  cTop.castShadow = true;
+  carromGrp.add(cTop);
+  for (const side of [-0.36, 0.36]) {
+    const leg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.98, 6), chromeLegMat);
+    leg1.rotation.x = 0.56;
+    leg1.position.set(side, 0.4, 0);
+    const leg2 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.98, 6), chromeLegMat);
+    leg2.rotation.x = -0.56;
+    leg2.position.set(side, 0.4, 0);
+    carromGrp.add(leg1, leg2);
+  }
+  fl3Grp.add(carromGrp);
+
+  // --- F. CAFE DINING TABLES + WOODEN CHESS (দাবা) BOARD TABLE! ---
+  const addCafeTable = (tx: number, tz: number, withChess = false) => {
+    const tbl = new THREE.Group();
+    tbl.position.set(tx, thirdFloorY, tz);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.07, 0.9), walnutMat);
+    top.position.y = 0.74;
+    top.castShadow = true;
+    tbl.add(top);
+    for (const lx of [-0.58, 0.58]) {
+      for (const lz of [-0.34, 0.34]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.74, 0.05), chairBlackMat);
+        leg.position.set(lx, 0.37, lz);
+        tbl.add(leg);
+      }
+    }
+    // 4 Black curved-back café chairs
+    for (const cx of [-0.38, 0.38]) {
+      for (const cz of [-0.62, 0.62]) {
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.42), chairBlackMat);
+        seat.position.set(cx, 0.44, cz);
+        const back = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.05), chairBlackMat);
+        back.position.set(cx, 0.66, cz + (cz > 0 ? 0.19 : -0.19));
+        tbl.add(seat, back);
+      }
+    }
+    // Tabletop upright menu stand OR Chess (দাবা) board with pieces!
+    if (withChess) {
+      const chessBoard = new THREE.Mesh(
+        new THREE.BoxGeometry(0.58, 0.04, 0.58),
+        [
+          walnutMat,
+          walnutMat,
+          new THREE.MeshStandardMaterial({ map: textures.tmChessBoard, roughness: 0.35 }),
+          walnutMat,
+          walnutMat,
+          walnutMat,
+        ]
+      );
+      chessBoard.position.y = 0.8;
+      tbl.add(chessBoard);
+      // Miniature chess pieces (white vs dark walnut)
+      const whitePiece = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.35 });
+      const darkPiece = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.35 });
+      for (let i = 0; i < 6; i++) {
+        const wp = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, i === 2 || i === 3 ? 0.11 : 0.075, 8), whitePiece);
+        wp.position.set(-0.2 + i * 0.08, 0.86, -0.19);
+        const dp = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, i === 2 || i === 3 ? 0.11 : 0.075, 8), darkPiece);
+        dp.position.set(-0.2 + i * 0.08, 0.86, 0.19);
+        tbl.add(wp, dp);
+      }
+    } else {
+      const menuStand = new THREE.Mesh(
+        new THREE.BoxGeometry(0.18, 0.24, 0.03),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 })
+      );
+      menuStand.position.set(0.32, 0.89, 0);
+      tbl.add(menuStand);
+    }
+    fl3Grp.add(tbl);
+  };
+
+  addCafeTable(-3.4, 2.2, false); // Left front long dining table
+  addCafeTable(-1.0, -1.6, true); // Center table with Chess (দাবা) board!
+  addCafeTable(2.35, -3.15, false); // Foreground table in front of Tasu's & billing counter
+  addCafeTable(6.8, -1.4, false); // Near Polar freezer & mural
+
+  // --- G. FESTIVE RAINBOW TRIANGULAR BUNTING FLAGS & GEOMETRIC PENDANT LAMPS (Photos 1, 2 & 8) ---
+  const flagColors = [0xef4444, 0x3b82f6, 0xfacc15, 0x10b981, 0xf97316, 0x8b5cf6];
+  const makeBuntingString = (x1: number, z1: number, x2: number, z2: number, y: number, count: number) => {
+    for (let i = 0; i < count; i++) {
+      const u = i / (count - 1);
+      const tri = new THREE.Mesh(
+        new THREE.ConeGeometry(0.12, 0.24, 3),
+        new THREE.MeshStandardMaterial({ color: flagColors[i % flagColors.length], roughness: 0.65 })
+      );
+      tri.rotation.x = Math.PI;
+      tri.position.set(
+        THREE.MathUtils.lerp(x1, x2, u),
+        y - Math.sin(u * Math.PI) * 0.22,
+        THREE.MathUtils.lerp(z1, z2, u)
+      );
+      fl3Grp.add(tri);
+    }
+  };
+  makeBuntingString(-8.6, -5.2, 3.6, -5.2, 12.65, 20);
+  makeBuntingString(-5.5, -1.5, 4.5, -6.5, 12.55, 14);
+
+  // Warm hanging pendant lamps across café
+  const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff7ed, emissive: 0xf59e0b, emissiveIntensity: 1.9 });
+  for (const [lx, lz] of [
+    [-5.8, -0.5],
+    [-1.2, -1.8],
+    [2.02, -5.45],
+    [2.75, -5.45],
+    [3.45, -5.45],
+    [7.05, -5.45],
+  ]) {
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.72, 6), chairBlackMat);
+    cord.position.set(lx, fl3CeilY - 0.36, lz);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.22, 6, 1, true), chairBlackMat);
+    shade.position.set(lx, fl3CeilY - 0.76, lz);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), bulbMat);
+    bulb.position.set(lx, fl3CeilY - 0.82, lz);
+    fl3Grp.add(cord, shade, bulb);
+  }
+
+  // --- H. PARENTS, CARROM PLAYER, CHESS PLAYERS & CAFE STAFF ---
+  const addVisitor = (vx: number, vy: number, vz: number, yaw: number, shirtHex: number, seated = false) => {
+    const p = new THREE.Group();
+    p.position.set(vx, vy, vz);
+    p.rotation.y = yaw;
+    const torso = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.21, seated ? 0.62 : 0.78, 10),
+      new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.78 })
+    );
+    torso.position.y = seated ? 0.78 : 1.02;
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.15, 10, 10),
+      new THREE.MeshStandardMaterial({ color: 0xa46f4e, roughness: 0.68 })
+    );
+    head.position.y = seated ? 1.24 : 1.56;
+    const hair = new THREE.Mesh(
+      new THREE.SphereGeometry(0.155, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.56),
+      new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.9 })
+    );
+    hair.position.y = seated ? 1.26 : 1.58;
+    p.add(torso, head, hair);
+    fl3Grp.add(p);
+  };
+
+  addVisitor(-5.85, thirdFloorY, -1.05, 0.05, 0x1e293b, false); // Parent playing Carrom!
+  addVisitor(-1.38, thirdFloorY, -2.22, 0.0, 0x7c2d12, true); // Parent 1 playing Chess (দাবা)!
+  addVisitor(-0.62, thirdFloorY, -0.98, Math.PI, 0x0f766e, true); // Parent 2 playing Chess!
+  addVisitor(9.2, thirdFloorY + 0.52, 0.45, -Math.PI / 2, 0xd6d3d1, true); // Visitor sitting on amphitheater mural steps!
+  addVisitor(7.05, thirdFloorY, -6.32, 0, 0x713f12, false); // NESCAFÉ Barista in brown shirt!
+  addVisitor(4.15, thirdFloorY, -6.32, 0, 0x1e3a8a, false); // Reception/billing staff in navy shirt!
+  addVisitor(4.15, thirdFloorY, -4.62, Math.PI, 0xbda588, false); // Parent in beige panjabi paying bill!
+
+  group.add(fl3Grp);
+
+  // =========================================================================
   // 5. FLOATING 3D DESTINATION MAP PIN BEACON OVER THE 7-STORY ROOF
   // =========================================================================
   const destinationPin = new THREE.Group();
@@ -2215,18 +2907,24 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
     rightDoor.position.x = doorCenterX + 0.6 + slideDist;
   };
 
-  // Lift sliding steel door controller per floor (slides cleanly along ±Z!)
-  const setLiftDoorOpenAmount = (floor: 'G' | '2', open01: number) => {
+  // Lift sliding steel door controller per floor (G, 2, 3 — slides cleanly along ±Z!)
+  const setLiftDoorOpenAmount = (floor: 'G' | '2' | '3', open01: number) => {
     const clamped = THREE.MathUtils.clamp(open01, 0, 1);
     const slideDist = clamped * 0.54;
-    const portal = floor === 'G' ? liftPortalG : liftPortal2;
+    const portal = floor === 'G' ? liftPortalG : floor === '2' ? liftPortal2 : liftPortal3;
     portal.leftDoor.position.z = liftCenterZ - liftDoorW * 0.5 - slideDist;
     portal.rightDoor.position.z = liftCenterZ + liftDoorW * 0.5 + slideDist;
   };
 
-  // Traveling elevator cabin height controller
+  // Floor 3 walnut arched-glass door swing controller (0 = closed, 1 = swung smoothly inward -X into The Circle)
+  const setCircleDoorOpenAmount = (open01: number) => {
+    const clamped = THREE.MathUtils.clamp(open01, 0, 1);
+    circleDoorPivot.rotation.y = -clamped * 1.42;
+  };
+
+  // Traveling elevator cabin height controller (G=1.08 .. 2=5.65 .. 3=9.65)
   const setLiftCabinY = (localY: number) => {
-    liftCabin.position.y = THREE.MathUtils.clamp(localY, floorY, upperFloorY);
+    liftCabin.position.y = THREE.MathUtils.clamp(localY, floorY, thirdFloorY);
   };
 
   // Helper to transform local anchor positions/lookTargets into world coordinates
@@ -2236,7 +2934,6 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
       new THREE.Vector3(lx, ly, lz).applyMatrix4(group.matrixWorld);
 
     return {
-      // Hero full-height architectural showcase framing ALL 7 stories, balloon arch, UCB ATM & map-pin pylon!
       exteriorWide: {
         pos: toWorld(-4.2, 9.2, 34.5),
         look: toWorld(1.2, 13.4, 3.0),
@@ -2245,17 +2942,14 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
         pos: toWorld(8.6, 7.6, 31.0),
         look: toWorld(0.6, 12.2, 3.5),
       },
-      // Close street-level shot framing the parked Rickshaw/Leguna/Car as the passenger steps down toward the Hub!
       disembarkCam: {
         pos: toWorld(-6.8, 2.85, 19.2),
         look: toWorld(0.6, 1.85, 9.6),
       },
-      // Over-the-shoulder follow shot as the passenger walks up the granite & veined marble steps!
       walkUpFollowCam: {
         pos: toWorld(doorCenterX - 1.35, 2.55, 12.2),
         look: toWorld(doorCenterX, 2.25, 3.8),
       },
-      // EXACT ENTRANCE PHOTO 2 ANGLE: Looking up the veined marble steps past brown doormat, Pathshala standee, oak desk & "Drop Your CV" box!
       doorThreshold: {
         pos: toWorld(doorCenterX, 2.25, 10.6),
         look: toWorld(doorCenterX, 2.65, 2.6),
@@ -2279,12 +2973,32 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
         pos: toWorld(5.68, upperFloorY + 0.08, 3.46),
         look: toWorld(4.2, upperFloorY + 0.45, 3.46),
       },
+      liftCabin3: {
+        pos: toWorld(5.68, thirdFloorY + 0.08, 3.46),
+        look: toWorld(4.2, thirdFloorY + 0.45, 3.46),
+      },
       liftExit2: {
         pos: toWorld(3.55, upperFloorY + 0.04, 2.2),
         look: toWorld(-0.4, upperFloorY + 0.4, -2.0),
       },
+      liftExit3: {
+        pos: toWorld(3.55, thirdFloorY + 0.04, 1.8),
+        look: toWorld(-0.8, thirdFloorY + 0.4, -2.2),
+      },
+      liftWaiting3: {
+        pos: toWorld(4.22, thirdFloorY + 0.04, 3.46),
+        look: toWorld(3.0, thirdFloorY + 0.45, 3.46),
+      },
+      circleDoorPass: {
+        pos: toWorld(2.75, thirdFloorY + 0.04, 3.46),
+        look: toWorld(1.85, thirdFloorY + 0.45, 1.45),
+      },
+      circleLobbyCam: {
+        // Framed just inside lobby looking west-southwest so BOTH walnut door straight ahead & red "The Circle" logo on LEFT wall read clearly!
+        pos: toWorld(4.74, thirdFloorY + 1.48, 2.88),
+        look: toWorld(3.42, thirdFloorY + 1.38, 3.88),
+      },
       staffHeadWorld: toWorld(2.35, floorY + 1.98, 1.32),
-      // Exact visible standing spots for the commuter inside ToguMogu Hub (chatting with Staff at POS, shopping & using Lift!)
       commuterSpots: {
         lobby: {
           pos: toWorld(1.05, 1.12, 2.35),
@@ -2303,14 +3017,24 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
           look: toWorld(5.85, 1.45, -1.75),
         },
         lift_stairs: {
-          // Standing cleanly in the Stairs & Lift Lobby facing the grey marble elevator & Explore Upper Floor stairs!
           pos: toWorld(4.25, floorY + 0.04, 4.18),
           look: toWorld(6.8, floorY + 0.45, 4.35),
         },
         upper_floor: {
-          // Standing inside the bright 2nd Floor Showroom near Clothes, Books & Staff!
           pos: toWorld(1.35, upperFloorY + 0.04, 0.85),
           look: toWorld(-1.2, upperFloorY + 0.4, -2.4),
+        },
+        circle_cafe: {
+          pos: toWorld(1.85, thirdFloorY + 0.04, 1.15),
+          look: toWorld(0.4, thirdFloorY + 0.45, -3.5),
+        },
+        circle_games: {
+          pos: toWorld(-4.65, thirdFloorY + 0.04, 0.45),
+          look: toWorld(-6.5, thirdFloorY + 0.55, -2.2),
+        },
+        circle_counter: {
+          pos: toWorld(4.95, thirdFloorY + 0.04, -3.35),
+          look: toWorld(6.5, thirdFloorY + 0.55, -5.8),
         },
       },
       zones: {
@@ -2331,14 +3055,27 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
           look: toWorld(7.35, 1.92, -3.2),
         },
         lift_stairs: {
-          // Exact Real Photo framing: Grey marble lift + signs LEFT, 7 white tiled steps + railing RIGHT, Tiger Poster BACK, Purple/Star panel FG RIGHT!
           pos: toWorld(2.15, floorY + 1.52, 4.78),
           look: toWorld(6.85, floorY + 1.38, 4.48),
         },
         upper_floor: {
-          // Bright sweeping shot framing Books/Learning, Clothes rack, School/Beauty shelves, Staff & Floor 2 Banner!
           pos: toWorld(4.15, upperFloorY + 1.92, 3.65),
           look: toWorld(-1.05, upperFloorY + 1.12, -2.5),
+        },
+        circle_cafe: {
+          // Wide heroic panorama framing TV fluted wall, mural amphitheater, NESCAFÉ bar, tables, chess & bunting!
+          pos: toWorld(-3.2, thirdFloorY + 2.02, 4.25),
+          look: toWorld(3.8, thirdFloorY + 1.25, -2.6),
+        },
+        circle_games: {
+          // Crisp view of Carrom board, woven rug stage, 3 peach arches & balcony daylight windows!
+          pos: toWorld(-1.6, thirdFloorY + 1.82, 1.85),
+          look: toWorld(-6.6, thirdFloorY + 1.15, -2.65),
+        },
+        circle_counter: {
+          // Exact framing showing Washroom Goli entrance + Tasu's Kitchen (left) -> Curved white Billing Reception (center) -> Pillar -> NESCAFÉ + KitKat (right)!
+          pos: toWorld(3.15, thirdFloorY + 1.72, -0.75),
+          look: toWorld(3.45, thirdFloorY + 1.28, -6.25),
         },
       },
     };
@@ -2351,6 +3088,7 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
     destinationPin,
     setDoorOpenAmount,
     setLiftDoorOpenAmount,
+    setCircleDoorOpenAmount,
     setLiftCabinY,
     getWorldAnchors,
   };

@@ -65,7 +65,16 @@ export const LEGUNA_STOPS: LegunaStopSpec[] = [
     helperTextBn: 'ওই একজন, একজন! টগুমগু আসেন, সিট খালি!',
   },
 ];
-export type InteriorZone = 'lobby' | 'playzone' | 'shop' | 'lounge' | 'lift_stairs' | 'upper_floor';
+export type InteriorZone =
+  | 'lobby'
+  | 'playzone'
+  | 'shop'
+  | 'lounge'
+  | 'lift_stairs'
+  | 'upper_floor'
+  | 'circle_cafe'
+  | 'circle_games'
+  | 'circle_counter';
 export type DriveControlMode = 'auto' | 'manual';
 
 export interface VehicleConfig {
@@ -756,6 +765,36 @@ export const INTERIOR_ZONES: Record<
       'স্বাগতম টগুমগু ২য় তলায়! এখানে পাবেন বাচ্চাদের বই, লার্নিং কিট, স্টেশনারি, স্কুল ব্যাগ, জামাকাপড় এবং মায়েদের বিউটি ও মম কেয়ার সেকশন।',
     voiceEn:
       'Welcome to the ToguMogu Upper Floor! Explore Books, Learning, Stationery, School gear, Clothes, Beauty, and Mom Care sections.',
+  },
+  circle_cafe: {
+    id: 'circle_cafe',
+    nameBn: '৩য় তলা · The Circle',
+    nameEn: 'The Circle Cafe & Community Space',
+    descBn: 'অভিভাবকদের জন্য ক্যাফে, বড় মিউরালসহ কাঠের স্টেপ সিটিং, টিভি ফ্লুটেড ওয়াল, রঙ্গিন বান্টিং, ক্যারাম, দাবা এবং NESCAFÉ বার।',
+    voiceBn:
+      'স্বাগতম ৩য় তলার দ্য সার্কেল ক্যাফে অ্যান্ড কমিউনিটি স্পেসে! এখানে অভিভাবকদের আড্ডার পাশাপাশি আছে মিউরাল ও কাঠের স্টেপ সিটিং, বড় টিভি ওয়াল, নেসক্যাফে কফি বার, ক্যারাম ও দাবা খেলার সুন্দর ব্যবস্থা।',
+    voiceEn:
+      'Welcome to The Circle Cafe and Community Space on the 3rd floor! Enjoy the stepped amphitheater mural, cozy cafe dining tables, giant TV fluted wall, NESCAFÉ coffee bar, carrom board, and chess.',
+  },
+  circle_games: {
+    id: 'circle_games',
+    nameBn: 'ক্যারাম, দাবা ও লাউঞ্জ',
+    nameEn: 'Carrom, Chess & Rug Lounge',
+    descBn: 'রঙ্গিন বোনা মাদুরের স্টেজ, ৩টি পিচ আর্চ, খোলা বারান্দার কাচের জানালা, ক্যারাম বোর্ড ও দাবা খেলার টেবিল।',
+    voiceBn:
+      'এটি দ্য সার্কেলের অ্যাক্টিভিটি ও গেম জোন। এখানে ক্যারাম বোর্ড ও দাবা খেলা যায়, আর পাশে পিচ আর্চ ও রঙ্গিন মাদুরের আরামদায়ক স্টেজ রয়েছে।',
+    voiceEn:
+      'This is The Circle activity lounge featuring a folding carrom board, chess table, colorful woven rug platform, peach decorative arches, and floor-to-ceiling balcony windows.',
+  },
+  circle_counter: {
+    id: 'circle_counter',
+    nameBn: 'নেসক্যাফে ও তাসুস কাউন্টার',
+    nameEn: 'NESCAFÉ Bar & Tasu\'s Counter',
+    descBn: 'NESCAFÉ কফি বার, KitKat মেশিন, Tasu\'s বিলিং কাউন্টার, Polar ফ্রিজার ও Coca-Cola চিলার।',
+    voiceBn:
+      'এখানে রয়েছে নেসক্যাফে কফি বার, তাসুস বিলিং কাউন্টার, কোকাকোলা চিলার ও পোলার আইসক্রিম ফ্রিজার। পছন্দের কফি বা স্ন্যাকস অর্ডার করুন।',
+    voiceEn:
+      'Order fresh coffee and snacks at the glowing NESCAFÉ bar and curved white Tasu\'s billing counter, flanked by the Coca-Cola chiller and Polar ice-cream freezer.',
   },
 };
 

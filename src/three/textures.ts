@@ -101,7 +101,21 @@ export interface DhakaTextureLibrary {
   tmPurpleStarPanel: THREE.CanvasTexture;
   tmLiftDisplayG: THREE.CanvasTexture;
   tmLiftDisplay2: THREE.CanvasTexture;
+  tmLiftDisplay3: THREE.CanvasTexture;
   tmUpperFloorBanner: THREE.CanvasTexture;
+  tmCircleWallLogo: THREE.CanvasTexture;
+  tmCircleMural: THREE.CanvasTexture;
+  tmNescafeCounter: THREE.CanvasTexture;
+  tmNescafeBackwall: THREE.CanvasTexture;
+  tmTasusLogo: THREE.CanvasTexture;
+  tmCocaColaFridge: THREE.CanvasTexture;
+  tmPolarFreezer: THREE.CanvasTexture;
+  tmCarromBoard: THREE.CanvasTexture;
+  tmChessBoard: THREE.CanvasTexture;
+  tmWovenRug: THREE.CanvasTexture;
+  tmFlutedCreamWall: THREE.CanvasTexture;
+  tmWashroomSign: THREE.CanvasTexture;
+  tmCircleHeader: THREE.CanvasTexture;
   createHighwaySign: (top: string, mid: string, bottom: string) => THREE.CanvasTexture;
   dispose: () => void;
 }
@@ -2447,40 +2461,100 @@ function makeTmKidsTimeSignTexture(maxAniso: number): THREE.CanvasTexture {
   ctx.strokeStyle = '#92400e';
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(80, 96, 22, 0, Math.PI * 2);
+  ctx.arc(64, 96, 20, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Red circular "KT" badge
-  ctx.fillStyle = '#b91c3a';
+  // Signature coral-rose circular "TP" badge for ToguMogu Pathshala
+  ctx.fillStyle = '#c81e4b';
   ctx.beginPath();
-  ctx.arc(215, 86, 38, 0, Math.PI * 2);
+  ctx.arc(146, 94, 40, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('KT', 215, 88);
+  ctx.fillText('TP', 146, 96);
 
-  // Bold coral "kids time"
+  // Bold "ToguMogu Pathshala"
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#c22940';
-  ctx.font = '900 72px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('kids time', 270, 82);
+  ctx.fillStyle = '#1e293b';
+  ctx.font = '900 44px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('ToguMogu', 204, 72);
+  ctx.fillStyle = '#c81e4b';
+  ctx.font = '900 46px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('PATHSHALA', 438, 72);
 
   // Dark subtitle underneath
   ctx.fillStyle = '#47362b';
   ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('ToguMogu Creative Learning & Craft', 274, 140);
+  ctx.fillText('Playgroup · Early Learning & Creative Care', 206, 132);
 
   // Right yellow/coral dot doodles
   ctx.fillStyle = '#eab308';
   ctx.beginPath();
-  ctx.arc(672, 72, 14, 0, Math.PI * 2);
+  ctx.arc(718, 66, 11, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#f97316';
   ctx.beginPath();
-  ctx.arc(698, 112, 12, 0, Math.PI * 2);
+  ctx.arc(734, 114, 10, 0, Math.PI * 2);
   ctx.fill();
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+function makeTmWashroomSignTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 160;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(0, 0, 512, 160);
+  ctx.strokeStyle = '#d6d3d1';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(8, 8, 496, 144);
+
+  // Minimalist restroom icon circle on left
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.arc(62, 56, 12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(48, 72, 28, 38);
+  ctx.beginPath();
+  ctx.arc(104, 56, 12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(104, 70);
+  ctx.lineTo(122, 110);
+  ctx.lineTo(86, 110);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = '800 42px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('WASHROOM', 152, 64);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '700 32px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('ওয়াশরুম  ↑', 154, 112);
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+function makeTmCircleHeaderTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 112;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#ebe4d8';
+  ctx.fillRect(0, 0, 512, 112);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(180, 145, 92, 0.34)';
+  ctx.font = '800 58px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('The Circle', 256, 58);
 
   return finalizeTexture(canvas, maxAniso);
 }
@@ -2888,7 +2962,7 @@ function makeTmPylonDirectoryTexture(maxAniso: number): THREE.CanvasTexture {
   const panels: { title: string; sub: string; color: string }[] = [
     { title: 'ToguMogu', sub: 'PARENTING HUB', color: '#c81e4b' },
     { title: 'ToguMogu Daycare', sub: 'FLOOR 7', color: '#312e81' },
-    { title: 'kids time', sub: 'FLOOR 6', color: '#be123c' },
+    { title: 'ToguMogu Pathshala', sub: 'FLOOR 6', color: '#c81e4b' },
     { title: 'The Circle +', sub: 'FLOOR 5', color: '#b45309' },
     { title: 'ToguMogu', sub: 'FLOOR 4', color: '#6b21a8' },
     { title: 'KIDLAND', sub: 'FLOOR 3', color: '#1d4ed8' },
@@ -4676,6 +4750,497 @@ function makeTmUpperFloorBannerTexture(maxAniso: number): THREE.CanvasTexture {
   return finalizeTexture(canvas, maxAniso);
 }
 
+/** White lobby wall directly outside Floor 3 lift with bold red 3D "The Circle" logo */
+function makeTmCircleWallLogoTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#f5f4f0';
+  ctx.fillRect(0, 0, 1024, 512);
+
+  // Subtle shadow depth
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = '800 132px "Plus Jakarta Sans", sans-serif';
+
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  ctx.fillText('The', 124, 212);
+  ctx.fillText('ircle', 494, 212);
+
+  ctx.fillStyle = '#c81e2c';
+  ctx.fillText('The', 118, 206);
+
+  // Iconic double-ring red "C"
+  ctx.strokeStyle = '#c81e2c';
+  ctx.lineWidth = 18;
+  ctx.beginPath();
+  ctx.arc(432, 206, 66, 0.55, Math.PI * 2 - 0.55);
+  ctx.stroke();
+  ctx.lineWidth = 9;
+  ctx.beginPath();
+  ctx.arc(432, 206, 44, 0.65, Math.PI * 2 - 0.65);
+  ctx.stroke();
+
+  ctx.fillText('ircle', 490, 206);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#7f1d1d';
+  ctx.font = '600 44px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Cafe & Community Space', 512, 318);
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+/** Iconic wide panoramic illustrated mural behind The Circle wooden amphitheater */
+function makeTmCircleMuralTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1600;
+  canvas.height = 640;
+  const ctx = canvas.getContext('2d')!;
+
+  // Warm cream background
+  const bg = ctx.createLinearGradient(0, 0, 1600, 640);
+  bg.addColorStop(0, '#f8fafc');
+  bg.addColorStop(0.5, '#fef3f2');
+  bg.addColorStop(1, '#e0f2fe');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1600, 640);
+
+  // Decorative floral branch left corner
+  ctx.strokeStyle = '#9f1239';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(0, 220);
+  ctx.quadraticCurveTo(140, 120, 240, 40);
+  ctx.stroke();
+  for (let i = 0; i < 12; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#e11d48' : '#fb7185';
+    ctx.beginPath();
+    ctx.arc(30 + i * 20, 180 - i * 11 + Math.sin(i * 1.4) * 20, 11, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Sun yellow circle top right-center
+  ctx.fillStyle = '#facc15';
+  ctx.beginPath();
+  ctx.arc(1070, 195, 76, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Giant signature red sun circle in center
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath();
+  ctx.arc(800, 250, 215, 0, Math.PI * 2);
+  ctx.fill();
+
+  // White curving Dhaka highway road across bottom
+  ctx.strokeStyle = '#6366f1';
+  ctx.lineWidth = 56;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0, 560);
+  ctx.quadraticCurveTo(480, 480, 920, 515);
+  ctx.quadraticCurveTo(1260, 540, 1600, 430);
+  ctx.stroke();
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 4;
+  ctx.setLineDash([20, 18]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Elevated Uttara North Metro viaduct & green-white train on the right!
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 28;
+  ctx.beginPath();
+  ctx.moveTo(1160, 290);
+  ctx.quadraticCurveTo(1320, 150, 1600, 145);
+  ctx.stroke();
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(1260, 108, 260, 58);
+  ctx.fillStyle = '#16a34a';
+  ctx.fillRect(1260, 134, 260, 14);
+  ctx.fillStyle = '#1e293b';
+  for (let w = 0; w < 5; w++) ctx.fillRect(1285 + w * 46, 118, 30, 14);
+
+  // Red Map Pin & cute ToguMogu building silhouette in center circle
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.arc(635, 365, 58, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath();
+  ctx.arc(635, 365, 38, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#fafaf9';
+  ctx.strokeStyle = '#b45309';
+  ctx.lineWidth = 4;
+  ctx.fillRect(740, 240, 145, 250);
+  ctx.strokeRect(740, 240, 145, 250);
+  ctx.fillStyle = '#e2e8f0';
+  for (let r = 0; r < 5; r++) ctx.fillRect(756, 260 + r * 40, 112, 22);
+
+  // Bold white "The Circle — Cafe & Community Space" title inside red circle
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 58px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('The Circle', 800, 152);
+  ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Cafe & Community Space', 800, 188);
+
+  // Cute dining family & orange tiger graphics on left
+  ctx.fillStyle = '#f97316';
+  ctx.beginPath();
+  ctx.arc(680, 448, 24, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#b91c1c';
+  ctx.beginPath();
+  ctx.arc(310, 385, 86, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(286, 356, 44, 48); // fries
+  ctx.fillStyle = '#e0f2fe';
+  ctx.fillRect(390, 255, 112, 112); // stylized carrom icon
+  ctx.strokeStyle = '#92400e';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(390, 255, 112, 112);
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath();
+  ctx.arc(446, 311, 20, 0, Math.PI * 2);
+  ctx.fill();
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+/** NESCAFÉ front walnut wood bar with glowing white logo & bottom amber LED glow */
+function makeTmNescafeCounterTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 384;
+  const ctx = canvas.getContext('2d')!;
+
+  // Rich dark walnut vertical planks
+  const wood = ctx.createLinearGradient(0, 0, 0, 384);
+  wood.addColorStop(0, '#44261a');
+  wood.addColorStop(0.5, '#331a12');
+  wood.addColorStop(1, '#22100a');
+  ctx.fillStyle = wood;
+  ctx.fillRect(0, 0, 1024, 384);
+
+  // Subtle horizontal wood grain streaks
+  ctx.fillStyle = 'rgba(255,210,160,0.06)';
+  for (let y = 0; y < 384; y += 16) ctx.fillRect(0, y, 1024, 3);
+
+  // Warm glowing bottom strip
+  const glow = ctx.createLinearGradient(0, 320, 0, 384);
+  glow.addColorStop(0, 'rgba(245,158,11,0)');
+  glow.addColorStop(1, 'rgba(251,146,60,0.75)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 320, 1024, 64);
+
+  // Signature red curved coffee swoosh behind logo
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath();
+  ctx.moveTo(410, 88);
+  ctx.quadraticCurveTo(510, 56, 560, 128);
+  ctx.lineTo(548, 250);
+  ctx.quadraticCurveTo(468, 270, 412, 224);
+  ctx.closePath();
+  ctx.fill();
+
+  // Crisp glowing white "NESCAFÉ" logo
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 94px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('NESCAFÉ', 512, 198);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '500 32px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Make your world', 512, 254);
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+/** NESCAFÉ deep espresso chalkboard backwall */
+function makeTmNescafeBackwallTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#18181b';
+  ctx.fillRect(0, 0, 1024, 512);
+
+  // Top blue LED cove bar
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(0, 0, 1024, 18);
+
+  // Decorative subtle chalk coffee circles
+  ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+  ctx.lineWidth = 4;
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    ctx.arc(140 + i * 155, 290 + (i % 2) * 34, 48, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.font = '800 54px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('NESCAFÉ', 340, 132);
+  ctx.font = '600 30px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Freshly Brewed', 340, 174);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '700 38px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('NESCAFÉ AROMATICO', 725, 128);
+  ctx.font = '500 24px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Roasted Whole Bean · Medium Roast Coffee', 725, 166);
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+/** Glowing cyan-blue circular "Tasu's" chef badge logo */
+function makeTmTasusLogoTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#2d1c14';
+  ctx.fillRect(0, 0, 256, 256);
+
+  const glow = ctx.createRadialGradient(128, 128, 25, 128, 128, 118);
+  glow.addColorStop(0, '#38bdf8');
+  glow.addColorStop(0.68, '#0284c7');
+  glow.addColorStop(1, 'rgba(2,132,199,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(128, 128, 118, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.arc(128, 92, 34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fed7aa';
+  ctx.beginPath();
+  ctx.arc(128, 128, 24, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.font = '800 44px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText("Tasu's", 128, 198);
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+/** Red Coca-Cola glass-door chiller stocked with neat chilled bottles & cans */
+function makeTmCocaColaFridgeTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 384;
+  canvas.height = 768;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(0, 0, 384, 768);
+
+  ctx.fillStyle = '#fef2f2';
+  ctx.textAlign = 'center';
+  ctx.font = '800 54px "Hind Siliguri", sans-serif';
+  ctx.fillText('কোকাকোলা', 192, 74);
+
+  // Chilled lit glass interior
+  ctx.fillStyle = '#e0f2fe';
+  ctx.fillRect(34, 112, 316, 616);
+
+  const rowColors = ['#ef4444', '#dc2626', '#16a34a', '#f97316', '#0ea5e9', '#dc2626'];
+  for (let r = 0; r < 6; r++) {
+    const sy = 198 + r * 98;
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(34, sy, 316, 8);
+    for (let c = 0; c < 7; c++) {
+      ctx.fillStyle = rowColors[r];
+      ctx.fillRect(50 + c * 42, sy - 64, 28, 62);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fillRect(54 + c * 42, sy - 58, 6, 48);
+    }
+  }
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+/** Bright red Polar ice-cream chest freezer front */
+function makeTmPolarFreezerTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 320;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(0, 0, 512, 320);
+
+  // Soft gold curved emblem band
+  ctx.fillStyle = '#fef08a';
+  ctx.beginPath();
+  ctx.ellipse(256, 175, 130, 58, -0.06, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath();
+  ctx.ellipse(256, 175, 116, 46, -0.06, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.font = '800 56px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Polar', 256, 192);
+
+  // Cute top penguin badge
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.arc(256, 98, 28, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.arc(256, 102, 16, 0, Math.PI * 2);
+  ctx.fill();
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+/** Warm polished plywood Carrom board surface with pockets, base lines & center star */
+function makeTmCarromBoardTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#6b3e26'; // walnut frame border
+  ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = '#e7c99e'; // smooth cream birch playing surface
+  ctx.fillRect(34, 34, 444, 444);
+
+  // 4 black corner pockets
+  ctx.fillStyle = '#18181b';
+  for (const [px, py] of [
+    [56, 56],
+    [456, 56],
+    [56, 456],
+    [456, 456],
+  ]) {
+    ctx.beginPath();
+    ctx.arc(px, py, 20, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Baseline bars & red anchor dots
+  ctx.strokeStyle = '#1f2937';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(86, 86, 340, 340);
+  ctx.strokeRect(102, 102, 308, 308);
+  ctx.fillStyle = '#dc2626';
+  for (const [dx, dy] of [
+    [118, 94],
+    [394, 94],
+    [118, 418],
+    [394, 418],
+    [94, 118],
+    [418, 118],
+    [94, 394],
+    [418, 394],
+  ]) {
+    ctx.beginPath();
+    ctx.arc(dx, dy, 9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Center compass rose
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(256, 256, 54, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath();
+  ctx.arc(256, 256, 16, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Scattered carrom coins & striker
+  const coins: [number, number, string][] = [
+    [232, 240, '#111827'],
+    [280, 242, '#f8fafc'],
+    [258, 282, '#111827'],
+    [230, 276, '#f8fafc'],
+    [164, 394, '#38bdf8'], // striker
+  ];
+  for (const [cx, cy, col] of coins) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+/** Crisp 8x8 wooden Chess board surface */
+function makeTmChessBoardTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#3f2214';
+  ctx.fillRect(0, 0, 512, 512);
+  const cell = 56;
+  const pad = 32;
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      ctx.fillStyle = (r + c) % 2 === 0 ? '#f3e5cb' : '#5b3a29';
+      ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
+    }
+  }
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+/** Vibrant woven Bangladeshi floor rug/mat pattern for The Circle stage */
+function makeTmWovenRugTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  const stripes = ['#dc2626', '#f8fafc', '#0d9488', '#f59e0b', '#7c3aed', '#ec4899', '#e2e8f0'];
+  for (let i = 0; i < 16; i++) {
+    ctx.fillStyle = stripes[i % stripes.length];
+    ctx.fillRect(0, i * 32, 512, 32);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    for (let x = (i % 2) * 16; x < 512; x += 32) {
+      ctx.fillRect(x, i * 32 + 6, 14, 20);
+    }
+  }
+  return finalizeTexture(canvas, maxAniso, 2, 2);
+}
+
+/** Warm cream vertical fluted architectural slat wall (TV & Arch alcove texture) */
+function makeTmFlutedCreamWallTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#e5dac3';
+  ctx.fillRect(0, 0, 512, 512);
+  for (let x = 0; x < 512; x += 16) {
+    ctx.fillStyle = '#f3ebda';
+    ctx.fillRect(x, 0, 9, 512);
+    ctx.fillStyle = '#cbbca0';
+    ctx.fillRect(x + 9, 0, 4, 512);
+  }
+  return finalizeTexture(canvas, maxAniso, 3, 1);
+}
+
 export function createDhakaTextures(maxAniso: number): DhakaTextureLibrary {
   const created: THREE.Texture[] = [];
   const track = <T extends THREE.Texture>(t: T): T => {
@@ -4786,6 +5351,8 @@ export function createDhakaTextures(maxAniso: number): DhakaTextureLibrary {
   const tmDiaperKidz = track(makeTmDiaperKidzTexture(maxAniso));
   const tmDiaperTwinkle = track(makeTmDiaperTwinkleTexture(maxAniso));
   const tmDiaperSmartCare = track(makeTmDiaperSmartCareTexture(maxAniso));
+  const tmWashroomSign = track(makeTmWashroomSignTexture(maxAniso));
+  const tmCircleHeader = track(makeTmCircleHeaderTexture(maxAniso));
   const tmAnlilyDollBox = track(makeTmAnlilyDollBoxTexture(maxAniso));
   const tmToyActionShelf = track(makeTmToyActionShelfTexture(maxAniso));
   const tmBoardGamesUno = track(makeTmBoardGamesUnoTexture(maxAniso));
@@ -4803,7 +5370,19 @@ export function createDhakaTextures(maxAniso: number): DhakaTextureLibrary {
   const tmPurpleStarPanel = track(makeTmPurpleStarPanelTexture(maxAniso));
   const tmLiftDisplayG = track(makeTmLiftDisplayTexture('G', maxAniso));
   const tmLiftDisplay2 = track(makeTmLiftDisplayTexture('2', maxAniso));
+  const tmLiftDisplay3 = track(makeTmLiftDisplayTexture('3', maxAniso));
   const tmUpperFloorBanner = track(makeTmUpperFloorBannerTexture(maxAniso));
+  const tmCircleWallLogo = track(makeTmCircleWallLogoTexture(maxAniso));
+  const tmCircleMural = track(makeTmCircleMuralTexture(maxAniso));
+  const tmNescafeCounter = track(makeTmNescafeCounterTexture(maxAniso));
+  const tmNescafeBackwall = track(makeTmNescafeBackwallTexture(maxAniso));
+  const tmTasusLogo = track(makeTmTasusLogoTexture(maxAniso));
+  const tmCocaColaFridge = track(makeTmCocaColaFridgeTexture(maxAniso));
+  const tmPolarFreezer = track(makeTmPolarFreezerTexture(maxAniso));
+  const tmCarromBoard = track(makeTmCarromBoardTexture(maxAniso));
+  const tmChessBoard = track(makeTmChessBoardTexture(maxAniso));
+  const tmWovenRug = track(makeTmWovenRugTexture(maxAniso));
+  const tmFlutedCreamWall = track(makeTmFlutedCreamWallTexture(maxAniso));
 
   return {
     roadAsphalt,
@@ -4906,7 +5485,21 @@ export function createDhakaTextures(maxAniso: number): DhakaTextureLibrary {
     tmPurpleStarPanel,
     tmLiftDisplayG,
     tmLiftDisplay2,
+    tmLiftDisplay3,
     tmUpperFloorBanner,
+    tmCircleWallLogo,
+    tmCircleMural,
+    tmNescafeCounter,
+    tmNescafeBackwall,
+    tmTasusLogo,
+    tmCocaColaFridge,
+    tmPolarFreezer,
+    tmCarromBoard,
+    tmChessBoard,
+    tmWovenRug,
+    tmFlutedCreamWall,
+    tmWashroomSign,
+    tmCircleHeader,
     createHighwaySign: (top, mid, bottom) =>
       track(makeHighwaySignTexture(top, mid, bottom, maxAniso)),
     dispose: () => {

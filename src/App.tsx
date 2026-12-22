@@ -222,7 +222,7 @@ export default function App() {
   const [isCheckingOut, setIsCheckingOut] = useState<boolean>(false);
   const [billPaid, setBillPaid] = useState<boolean>(false);
   const [shopDialogue, setShopDialogue] = useState<ShopDialogueBubble | null>(null);
-  const [liftRide, setLiftRide] = useState<{ targetFloor: 'G' | '2'; seq: number } | null>(null);
+  const [liftRide, setLiftRide] = useState<{ targetFloor: 'G' | '2' | '3'; seq: number } | null>(null);
   const [isRidingLift, setIsRidingLift] = useState<boolean>(false);
 
   // Leguna stop-and-go state (Stand, Gol Chottor, Khalpar) & ৳10 arrival fare state
@@ -1199,7 +1199,7 @@ export default function App() {
   );
 
   const handleRideLift = useCallback(
-    (targetFloor: 'G' | '2') => {
+    (targetFloor: 'G' | '2' | '3') => {
       voiceNavigator.unlockAudio();
       cancelShopSequence();
       voiceNavigator.stop();
@@ -1210,9 +1210,11 @@ export default function App() {
     [cancelShopSequence]
   );
 
-  const handleLiftRideComplete = useCallback((floor: 'G' | '2') => {
+  const handleLiftRideComplete = useCallback((floor: 'G' | '2' | '3') => {
     setIsRidingLift(false);
-    setInteriorZone(floor === '2' ? 'upper_floor' : 'lift_stairs');
+    setInteriorZone(
+      floor === '3' ? 'circle_cafe' : floor === '2' ? 'upper_floor' : 'lift_stairs'
+    );
   }, []);
 
   const handleLiftChime = useCallback((dir: 'up' | 'down' | 'arrive') => {
@@ -2322,28 +2324,85 @@ export default function App() {
                         <span className="hidden sm:inline">{billPaid ? 'আবার বিল দেখুন' : 'রিসেপশনে বিল করুন'}</span>
                       </button>
 
-                      <button
-                        type="button"
-                        disabled={isRidingLift}
-                        onClick={() => handleRideLift(interiorZone === 'upper_floor' ? 'G' : '2')}
-                        className={`flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg border text-[10px] sm:text-xs font-bold transition-colors whitespace-nowrap ${
-                          isRidingLift
-                            ? 'bg-purple-500/35 border-purple-300/60 text-purple-100 cursor-wait'
-                            : 'bg-purple-600/30 hover:bg-purple-600/45 border-purple-400/45 text-purple-100 cursor-pointer'
-                        }`}
-                      >
-                        <ArrowUpDown className="w-3.5 h-3.5 shrink-0" />
-                        <span>
-                          {isRidingLift
-                            ? 'লিফট চলছে...'
-                            : interiorZone === 'upper_floor'
-                            ? 'লিফটে নিচতলায় (G)'
-                            : 'লিফটে ২য় তলায়'}
+                      <div className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1 px-2 py-1 rounded-lg bg-purple-950/60 border border-purple-400/40">
+                        <ArrowUpDown className="w-3 h-3 text-purple-300 shrink-0" />
+                        <span className="text-[10px] sm:text-xs font-semibold text-purple-200 mr-0.5 whitespace-nowrap">
+                          {isRidingLift ? 'চলছে...' : 'লিফট:'}
                         </span>
-                      </button>
+                        {(['G', '2', '3'] as const).map((fl) => {
+                          const currentFloor =
+                            interiorZone === 'circle_cafe' ||
+                            interiorZone === 'circle_games' ||
+                            interiorZone === 'circle_counter'
+                              ? '3'
+                              : interiorZone === 'upper_floor'
+                              ? '2'
+                              : 'G';
+                          const isCurrent = currentFloor === fl;
+                          return (
+                            <button
+                              key={fl}
+                              type="button"
+                              disabled={isRidingLift || isCurrent}
+                              onClick={() => handleRideLift(fl)}
+                              className={`min-w-[24px] px-1.5 py-0.5 rounded text-[10px] sm:text-xs font-extrabold transition-colors ${
+                                isCurrent
+                                  ? 'bg-purple-400 text-slate-950 cursor-default'
+                                  : isRidingLift
+                                  ? 'bg-white/10 text-slate-400 cursor-wait'
+                                  : 'bg-white/12 hover:bg-purple-500 text-white cursor-pointer'
+                              }`}
+                              title={
+                                fl === 'G'
+                                  ? 'নিচতলা (রিসেপশন ও শপ)'
+                                  : fl === '2'
+                                  ? '২য় তলা (Upper Floor)'
+                                  : '৩য় তলা (The Circle Cafe)'
+                              }
+                            >
+                              {fl}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
                 )}
+
+                {/* Floor 3: The Circle Cafe & Community Space quick view strip */}
+                {tourPhase === 'interior' &&
+                  (interiorZone === 'circle_cafe' ||
+                    interiorZone === 'circle_games' ||
+                    interiorZone === 'circle_counter') && (
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1.5 border-b border-white/10">
+                      <span className="text-[11px] font-bold text-rose-300 whitespace-nowrap shrink-0 mr-1">
+                        The Circle:
+                      </span>
+                      {(
+                        [
+                          { id: 'circle_cafe', label: 'ক্যাফে ও মিউরাল' },
+                          { id: 'circle_games', label: 'ক্যারাম ও দাবা' },
+                          { id: 'circle_counter', label: 'নেসক্যাফে ও কাউন্টার' },
+                        ] as { id: InteriorZone; label: string }[]
+                      ).map((view) => {
+                        const active = interiorZone === view.id;
+                        return (
+                          <button
+                            key={view.id}
+                            type="button"
+                            onClick={() => handleSelectInteriorZone(view.id)}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-rose-500 text-white'
+                                : 'bg-white/8 text-slate-200 hover:bg-white/15'
+                            }`}
+                          >
+                            {view.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
 
                 <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2">
                   {/* Clean Segmented Interior Zones */}
@@ -2353,12 +2412,18 @@ export default function App() {
                         { id: 'lobby', label: billPaid ? 'রিসেপশন ✓' : 'রিসেপশন' },
                         { id: 'lift_stairs', label: 'সিঁড়ি ও লিফট' },
                         { id: 'upper_floor', label: '২য় তলা' },
+                        { id: 'circle_cafe', label: '৩য় তলা · The Circle' },
                         { id: 'playzone', label: basketItems.diapers ? 'ডায়াপার ✓' : 'ডায়াপার' },
                         { id: 'lounge', label: basketItems.books ? 'বই ও স্ট্রলার ✓' : 'বই ও স্ট্রলার' },
                         { id: 'shop', label: basketItems.toys ? 'খেলনা ও ডল ✓' : 'খেলনা ও ডল' },
                       ] as { id: InteriorZone; label: string }[]
                     ).map((z) => {
-                      const active = tourPhase === 'interior' && interiorZone === z.id;
+                      const active =
+                        tourPhase === 'interior' &&
+                        (interiorZone === z.id ||
+                          (z.id === 'circle_cafe' &&
+                            (interiorZone === 'circle_games' ||
+                              interiorZone === 'circle_counter')));
                       return (
                         <button
                           key={z.id}
@@ -2366,7 +2431,9 @@ export default function App() {
                           onClick={() => handleSelectInteriorZone(z.id)}
                           className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                             active
-                              ? 'bg-teal-500 text-slate-950'
+                              ? z.id === 'circle_cafe'
+                                ? 'bg-rose-500 text-white'
+                                : 'bg-teal-500 text-slate-950'
                               : 'text-slate-300 hover:text-white hover:bg-white/10'
                           }`}
                         >
