@@ -14,8 +14,10 @@ export interface ToguMoguHubHandles {
   rightDoor: THREE.Mesh;
   destinationPin: THREE.Group;
   setDoorOpenAmount: (open01: number) => void;
-  setLiftDoorOpenAmount: (floor: 'G' | '2' | '3', open01: number) => void;
+  setLiftDoorOpenAmount: (floor: 'G' | '2' | '3' | '5', open01: number) => void;
   setCircleDoorOpenAmount: (open01: number) => void;
+  setPathshalaDoorOpenAmount: (open01: number) => void;
+  setFloor5InteriorView: (active: boolean) => void;
   setLiftCabinY: (localY: number) => void;
   /** Transforms local hub camera anchors to world coordinates after group is positioned & rotated */
   getWorldAnchors: () => {
@@ -35,11 +37,24 @@ export interface ToguMoguHubHandles {
     liftCabinG: HubCameraAnchor;
     liftCabin2: HubCameraAnchor;
     liftCabin3: HubCameraAnchor;
+    liftCabin5: HubCameraAnchor;
     liftExit2: HubCameraAnchor;
     liftExit3: HubCameraAnchor;
     liftWaiting3: HubCameraAnchor;
+    liftWaiting5: HubCameraAnchor;
     circleDoorPass: HubCameraAnchor;
+    pathshalaDoorPass: HubCameraAnchor;
     circleLobbyCam: HubCameraAnchor;
+    pathshalaLobbyCam: HubCameraAnchor;
+    pathshalaPanoramaCam: HubCameraAnchor;
+    pathshalaOfficeCam: HubCameraAnchor;
+    pathshalaCorridorCam: HubCameraAnchor;
+    pathshalaYellowCam: HubCameraAnchor;
+    pathshalaYellowBalconyCam: HubCameraAnchor;
+    pathshalaGlass1Cam: HubCameraAnchor;
+    pathshalaMintShelfCam: HubCameraAnchor;
+    pathshalaGlass2Cam: HubCameraAnchor;
+    pathshalaWashroomCam: HubCameraAnchor;
     commuterSpots: Record<InteriorZone, HubCameraAnchor>;
     zones: Record<InteriorZone, HubCameraAnchor>;
     staffHeadWorld: THREE.Vector3;
@@ -675,30 +690,43 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
   const upperBaseY = 5.42;
   const upperH = 22.8; // Y = 5.42 .. 28.22
 
-  // --- A. MAIN BUILDING STRUCTURAL SHELL (HOLLOWED FLOORS 2 & 3: Y=5.42..13.45, SOLID CORE ABOVE Y=13.45) ---
+  // --- A. MAIN BUILDING STRUCTURAL SHELL (HOLLOWED FLOORS 2, 3 & 5: Y=5.42..17.55, SOLID CORE ABOVE Y=17.55) ---
   const fl2ClearTopY = 9.4;
   const fl3ClearTopY = 13.45;
-  const upperSolidH = upperBaseY + upperH - fl3ClearTopY; // Y = 13.45 .. 28.22
+  const fl5ClearTopY = 17.55;
+  const upperSolidH = upperBaseY + upperH - fl5ClearTopY; // Y = 17.55 .. 28.22
   const mainBackCore = new THREE.Mesh(
     new THREE.BoxGeometry(20.6, upperSolidH, 13.0),
     beigeCladdingMat
   );
-  mainBackCore.position.set(0.4, fl3ClearTopY + upperSolidH * 0.5, -1.5);
+  mainBackCore.position.set(0.4, fl5ClearTopY + upperSolidH * 0.5, -1.5);
   mainBackCore.castShadow = true;
   mainBackCore.receiveShadow = true;
   group.add(mainBackCore);
 
-  // Thin exterior beige perimeter walls enclosing the hollowed 2nd & 3rd Floors (keeps 7-story silhouette 100% identical!)
+  // Exterior panels overlapping Floor 5 (hidden cleanly ONLY while visitor is inside Floor 5 Pathshala!)
+  const fl5ExteriorMaskGrp = new THREE.Group();
+  group.add(fl5ExteriorMaskGrp);
+
+  // Thin exterior beige perimeter walls enclosing hollowed 2nd, 3rd & 5th Floors (keeps 7-story silhouette 100% identical!)
+  const fl235WallH = fl5ClearTopY - upperBaseY; // 12.13m
+  const fl235WallMidY = upperBaseY + fl235WallH * 0.5;
   const fl23WallH = fl3ClearTopY - upperBaseY; // 8.03m
   const fl23WallMidY = upperBaseY + fl23WallH * 0.5;
   const fl2BackShell = new THREE.Mesh(new THREE.BoxGeometry(20.6, fl23WallH, 0.35), beigeCladdingMat);
   fl2BackShell.position.set(0.4, fl23WallMidY, -7.82);
   fl2BackShell.castShadow = true;
-  const fl2LeftShell = new THREE.Mesh(new THREE.BoxGeometry(0.35, fl23WallH, 13.0), beigeCladdingMat);
-  fl2LeftShell.position.set(-9.72, fl23WallMidY, -1.5);
+  const fl5BackShellSlice = new THREE.Mesh(
+    new THREE.BoxGeometry(20.6, fl5ClearTopY - fl3ClearTopY, 0.35),
+    beigeCladdingMat
+  );
+  fl5BackShellSlice.position.set(0.4, fl3ClearTopY + (fl5ClearTopY - fl3ClearTopY) * 0.5, -7.82);
+  fl5ExteriorMaskGrp.add(fl5BackShellSlice);
+  const fl2LeftShell = new THREE.Mesh(new THREE.BoxGeometry(0.35, fl235WallH, 13.0), beigeCladdingMat);
+  fl2LeftShell.position.set(-9.72, fl235WallMidY, -1.5);
   fl2LeftShell.castShadow = true;
-  const fl2RightShell = new THREE.Mesh(new THREE.BoxGeometry(0.35, fl23WallH, 13.0), beigeCladdingMat);
-  fl2RightShell.position.set(10.52, fl23WallMidY, -1.5);
+  const fl2RightShell = new THREE.Mesh(new THREE.BoxGeometry(0.35, fl235WallH, 13.0), beigeCladdingMat);
+  fl2RightShell.position.set(10.52, fl235WallMidY, -1.5);
   fl2RightShell.castShadow = true;
   const fl2FrontRightShell = new THREE.Mesh(new THREE.BoxGeometry(8.5, fl23WallH, 0.35), beigeCladdingMat);
   fl2FrontRightShell.position.set(6.45, fl23WallMidY, frontZ - 0.55);
@@ -752,6 +780,9 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
   ];
 
   floorSignSpecs.forEach((spec, idx) => {
+    // Route exterior facade slices overlapping Floor 5 (idx 1 & 2) into fl5ExteriorMaskGrp so interior/balcony view is 100% clear!
+    const host = idx === 1 || idx === 2 ? fl5ExteriorMaskGrp : group;
+
     // Full-width tinted amber-lit glass floor bay behind each balcony
     if (idx < 5) {
       const floorGlass = new THREE.Mesh(
@@ -759,20 +790,20 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
         idx % 2 === 0 ? brightWindowGlowMat : warmWindowGlassMat
       );
       floorGlass.position.set(-3.3, spec.y + 1.8, frontZ - 0.62);
-      group.add(floorGlass);
+      host.add(floorGlass);
 
       // Vertical dark aluminum window mullions dividing the glass storefront bays
       for (const mx of [-6.4, -3.3, -0.4]) {
         const mul = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.3, 0.28), darkMetalMat);
         mul.position.set(mx, spec.y + 1.8, frontZ - 0.56);
-        group.add(mul);
+        host.add(mul);
       }
     }
 
     // Horizontal sand-beige slab band spanning the full left/center facade
     const slab = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.42, 1.85), beigeCladdingMat);
     slab.position.set(-3.3, spec.y - 0.65, frontZ - 0.2);
-    group.add(slab);
+    host.add(slab);
 
     // Protruding Balcony Signbox alternating Right (X = -1.65) and Left (X = -5.15)!
     const boxW = 6.75;
@@ -799,14 +830,14 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
     ]);
     signBox.position.set(boxX, spec.y, boxZ);
     signBox.castShadow = true;
-    group.add(signBox);
+    host.add(signBox);
 
     // Dark-metal horizontal balcony railing bars rising just behind each backlit signbox (exact photo detail!)
     if (idx < 5) {
       for (let r = 0; r < 3; r++) {
         const rail = new THREE.Mesh(new THREE.BoxGeometry(boxW - 0.12, 0.06, 0.06), darkMetalMat);
         rail.position.set(boxX, spec.y + 0.95 + r * 0.22, boxZ + 0.35);
-        group.add(rail);
+        host.add(rail);
       }
     }
   });
@@ -818,7 +849,7 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
   const shaftBody = new THREE.Mesh(new THREE.BoxGeometry(shaftW, shaftH, 3.6), whiteAlumMat);
   shaftBody.position.set(shaftX, upperBaseY + shaftH * 0.5, frontZ - 0.65);
   shaftBody.castShadow = true;
-  group.add(shaftBody);
+  fl5ExteriorMaskGrp.add(shaftBody);
 
   // Stacked tall reflective stair-tower windows + dark louvered ventilation bands between each level!
   for (let sf = 0; sf < 6; sf++) {
@@ -828,16 +859,16 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
       sf === 0 || sf === 3 ? brightWindowGlowMat : warmWindowGlassMat
     );
     sWin.position.set(shaftX, sy, frontZ + 1.12);
-    group.add(sWin);
+    fl5ExteriorMaskGrp.add(sWin);
 
     // Crisp horizontal white spandrel + dark louver strip
     const band = new THREE.Mesh(new THREE.BoxGeometry(shaftW + 0.16, 0.36, 0.28), whiteAlumMat);
     band.position.set(shaftX, sy + 1.48, frontZ + 1.15);
-    group.add(band);
+    fl5ExteriorMaskGrp.add(band);
 
     const vent = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.45, 0.18), darkBronzeLouverMat);
     vent.position.set(shaftX, sy + 1.88, frontZ + 1.13);
-    group.add(vent);
+    fl5ExteriorMaskGrp.add(vent);
   }
   // Stepped white modern penthouse crown on top of the stair tower
   const shaftCrown = new THREE.Mesh(new THREE.BoxGeometry(shaftW + 0.45, 0.65, 4.1), whiteAlumMat);
@@ -850,33 +881,34 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
   const rightBack = new THREE.Mesh(new THREE.BoxGeometry(rightBayW, upperH + 0.2, 3.2), beigeCladdingMat);
   rightBack.position.set(rightBayX, upperBaseY + upperH * 0.5 + 0.1, frontZ - 0.8);
   rightBack.castShadow = true;
-  group.add(rightBack);
+  fl5ExteriorMaskGrp.add(rightBack);
 
   // 3 Stacked dramatic 2-story cantilevered beige/glass corner blocks with dark horizontal metal louver screens!
   const rightLevels = [7.4, 14.8, 22.2];
-  rightLevels.forEach((ry) => {
+  rightLevels.forEach((ry, ri) => {
+    const rHost = ri === 1 ? fl5ExteriorMaskGrp : group;
     // Tall dark corner window bay
     const cornerWin = new THREE.Mesh(new THREE.BoxGeometry(4.2, 4.6, 0.28), warmWindowGlassMat);
     cornerWin.position.set(rightBayX - 0.15, ry + 0.8, frontZ + 0.78);
-    group.add(cornerWin);
+    rHost.add(cornerWin);
 
     // Protruding warm sand-beige cantilevered parapet block wrapping the right edge
     const overhang = new THREE.Mesh(new THREE.BoxGeometry(3.85, 2.55, 1.75), beigeCladdingMat);
     overhang.position.set(rightBayX + 0.72, ry + 2.55, frontZ + 1.25);
     overhang.castShadow = true;
-    group.add(overhang);
+    rHost.add(overhang);
 
     // Dark-bronze horizontal architectural privacy louvers wrapping the left corner of each bay!
     for (let lv = 0; lv < 7; lv++) {
       const louver = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.08, 1.55), darkBronzeLouverMat);
       louver.position.set(rightBayX - 1.35, ry + 2.3 + lv * 0.22, frontZ + 1.28);
-      group.add(louver);
+      rHost.add(louver);
     }
 
     // Glowing warm recessed ceiling soffit downlight under each cantilevered balcony!
     const soffitLamp = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.06, 8), soffitLightMat);
     soffitLamp.position.set(rightBayX + 0.65, ry + 1.26, frontZ + 1.55);
-    group.add(soffitLamp);
+    rHost.add(soffitLamp);
   });
 
   // Clean horizontal beige roof parapet crowning the right wing
@@ -1852,12 +1884,14 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
   };
 
   const thirdFloorY = 9.65;
+  const fifthFloorY = 13.85;
   const liftPortalG = buildLiftPortal(floorY, textures.tmLiftDisplayG);
   const liftPortal2 = buildLiftPortal(upperFloorY, textures.tmLiftDisplay2);
   const liftPortal3 = buildLiftPortal(thirdFloorY, textures.tmLiftDisplay3);
+  const liftPortal5 = buildLiftPortal(fifthFloorY, textures.tmLiftDisplay5);
 
-  // Continuous vertical elevator shaft backing behind the doors (G through Floor 3!)
-  const shaftTotalH = thirdFloorY + 3.55 - floorY;
+  // Continuous vertical elevator shaft backing behind the doors (G through Floor 5!)
+  const shaftTotalH = fifthFloorY + 3.65 - floorY;
   const shaftMidY = floorY + shaftTotalH * 0.5;
   const shaftBack = new THREE.Mesh(new THREE.BoxGeometry(0.16, shaftTotalH, 1.56), darkShaftMat);
   shaftBack.position.set(6.58, shaftMidY, liftCenterZ);
@@ -2875,6 +2909,890 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
   group.add(fl3Grp);
 
   // =========================================================================
+  // 4E. HOLLOWED 5TH FLOOR: "TOGUMOGU PATHSHALA" (Y = 13.85..17.45)
+  //     Matched to all 19 photos & exact left/right walkthrough from Lift 5!
+  // =========================================================================
+  const fl5Grp = new THREE.Group();
+  const fl5CeilY = 17.45;
+  const fl5WhiteWallMat = new THREE.MeshStandardMaterial({ color: 0xf6f3ee, roughness: 0.78 });
+  const fl5YellowWallMat = new THREE.MeshStandardMaterial({ color: 0xf2df9e, roughness: 0.76 });
+  const fl5MintWallMat = new THREE.MeshStandardMaterial({ color: 0xcbe0e1, roughness: 0.76 });
+  const fl5CarpetMat = new THREE.MeshStandardMaterial({ color: 0x3b4252, roughness: 0.94 });
+  const fl5ShelfWhiteMat = new THREE.MeshStandardMaterial({ color: 0xfafaf9, roughness: 0.45 });
+  const fl5BirchMat = new THREE.MeshStandardMaterial({ color: 0xc99c72, roughness: 0.58 });
+  const fl5DeskTopMat = new THREE.MeshStandardMaterial({ color: 0xbfc5cd, roughness: 0.42 });
+  const fl5ClearGlassMat = new THREE.MeshStandardMaterial({
+    color: 0xe2e8f0,
+    transparent: true,
+    opacity: 0.22,
+    roughness: 0.08,
+    metalness: 0.12,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+
+  // Main bright glossy porcelain floor + ceiling (expanded north to hold right-hand goli & Charcoal-Carpet classroom!)
+  const fl5Floor = new THREE.Mesh(new THREE.PlaneGeometry(16.8, 17.6), lobbyFloorTileMat);
+  fl5Floor.rotation.x = -Math.PI / 2;
+  fl5Floor.position.set(-1.7, fifthFloorY, -1.15);
+  fl5Floor.receiveShadow = true;
+  const fl5Ceil = new THREE.Mesh(
+    new THREE.PlaneGeometry(16.8, 17.6),
+    new THREE.MeshStandardMaterial({ color: 0xfaf8f5, roughness: 0.85, side: THREE.DoubleSide })
+  );
+  fl5Ceil.rotation.x = Math.PI / 2;
+  fl5Ceil.position.set(-1.7, fl5CeilY, -1.15);
+  fl5Grp.add(fl5Floor, fl5Ceil);
+
+  // Outer perimeter enclosure walls
+  const fl5BackN = new THREE.Mesh(new THREE.BoxGeometry(16.8, 3.65, 0.16), fl5WhiteWallMat);
+  fl5BackN.position.set(-1.7, fifthFloorY + 1.825, -9.45);
+  const fl5BackSLeft = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.65, 0.16), fl5WhiteWallMat);
+  fl5BackSLeft.position.set(-7.25, fifthFloorY + 1.825, 7.25);
+  const fl5BackSRight = new THREE.Mesh(new THREE.BoxGeometry(6.4, 3.65, 0.16), fl5WhiteWallMat);
+  fl5BackSRight.position.set(3.55, fifthFloorY + 1.825, 7.25);
+  const fl5WestEnd = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.65, 17.6), fl5WhiteWallMat);
+  fl5WestEnd.position.set(-8.85, fifthFloorY + 1.825, -1.15);
+  fl5Grp.add(fl5BackN, fl5BackSLeft, fl5BackSRight, fl5WestEnd);
+
+  // Bright natural daylight + warm preschool lighting rig
+  const fl5L1 = new THREE.PointLight(0xfffaf0, 1.9, 20);
+  fl5L1.position.set(1.2, fl5CeilY - 0.55, 1.6);
+  const fl5L2 = new THREE.PointLight(0xfff3d6, 1.7, 16);
+  fl5L2.position.set(-1.5, fl5CeilY - 0.55, 5.1);
+  const fl5L3 = new THREE.PointLight(0xe0f2fe, 1.6, 16);
+  fl5L3.position.set(-3.2, fl5CeilY - 0.55, -1.6);
+  fl5Grp.add(fl5L1, fl5L2, fl5L3);
+
+  // Helper: multi-cubby white low storage shelf
+  const addCubbyShelf = (sx: number, sz: number, cols: number, len: number, rotY = 0) => {
+    const grp = new THREE.Group();
+    grp.position.set(sx, fifthFloorY, sz);
+    grp.rotation.y = rotY;
+    const h = 0.78;
+    const d = 0.36;
+    grp.add(
+      new THREE.Mesh(new THREE.BoxGeometry(len, 0.04, d), fl5ShelfWhiteMat).translateY(h),
+      new THREE.Mesh(new THREE.BoxGeometry(len, 0.04, d), fl5ShelfWhiteMat).translateY(0.06),
+      new THREE.Mesh(new THREE.BoxGeometry(len, 0.03, d), fl5ShelfWhiteMat).translateY(h * 0.52),
+      new THREE.Mesh(new THREE.BoxGeometry(len, h, 0.02), fl5ShelfWhiteMat).translateZ(-d * 0.48).translateY(h * 0.5)
+    );
+    for (let i = 0; i <= cols; i++) {
+      const div = new THREE.Mesh(new THREE.BoxGeometry(0.03, h, d), fl5ShelfWhiteMat);
+      div.position.set(-len * 0.5 + (len / cols) * i, h * 0.5, 0);
+      grp.add(div);
+    }
+    fl5Grp.add(grp);
+  };
+
+  // Helper: cute birch-and-grey mini kids chair
+  const addKidsChair = (parent: THREE.Group, cx: number, cz: number, yaw: number) => {
+    const c = new THREE.Group();
+    c.position.set(cx, 0, cz);
+    c.rotation.y = yaw;
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.32), fl5DeskTopMat);
+    seat.position.y = 0.28;
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.22, 0.03), fl5DeskTopMat);
+    back.position.set(0, 0.44, -0.14);
+    c.add(seat, back);
+    for (const lx of [-0.13, 0.13]) {
+      for (const lz of [-0.13, 0.13]) {
+        const leg = new THREE.Mesh(
+          new THREE.BoxGeometry(0.035, lz < 0 ? 0.5 : 0.28, 0.035),
+          fl5BirchMat
+        );
+        leg.position.set(lx, lz < 0 ? 0.25 : 0.14, lz);
+        c.add(leg);
+      }
+    }
+    parent.add(c);
+  };
+
+  // Helper: black woven plastic parent waiting chair
+  const addParentChair = (px: number, pz: number, yaw: number) => {
+    const pc = new THREE.Group();
+    pc.position.set(px, fifthFloorY, pz);
+    pc.rotation.y = yaw;
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 0.46), chairBlackMat);
+    seat.position.y = 0.44;
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.38, 0.04), chairBlackMat);
+    back.position.set(0, 0.65, -0.21);
+    const armL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.2, 0.42), chairBlackMat);
+    armL.position.set(-0.22, 0.56, 0);
+    const armR = armL.clone();
+    armR.position.x = 0.22;
+    pc.add(seat, back, armL, armR);
+    for (const lx of [-0.19, 0.19]) {
+      for (const lz of [-0.19, 0.19]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.44, 0.035), chairBlackMat);
+        leg.position.set(lx, 0.22, lz);
+        pc.add(leg);
+      }
+    }
+    fl5Grp.add(pc);
+  };
+
+  // Helper: split AC + round clock
+  const addWallAc = (ax: number, ay: number, az: number, rotY = 0) => {
+    const ac = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.32, 0.24), fl5ShelfWhiteMat);
+    ac.position.set(ax, ay, az);
+    ac.rotation.y = rotY;
+    fl5Grp.add(ac);
+  };
+  const addWallClock = (cx: number, cy: number, cz: number, rotY = 0) => {
+    const clk = new THREE.Group();
+    clk.position.set(cx, cy, cz);
+    clk.rotation.y = rotY;
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.04, 18), chairBlackMat);
+    rim.rotation.x = Math.PI / 2;
+    const face = new THREE.Mesh(
+      new THREE.CircleGeometry(0.155, 18),
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 })
+    );
+    face.position.z = 0.022;
+    clk.add(rim, face);
+    fl5Grp.add(clk);
+  };
+
+  // Helper: festive bunting flag string
+  const fl5FlagColors = [0xef4444, 0x3b82f6, 0xfacc15, 0x10b981, 0xf97316, 0x8b5cf6];
+  const makeFl5Bunting = (x1: number, z1: number, x2: number, z2: number, y: number, count: number) => {
+    for (let i = 0; i < count; i++) {
+      const u = i / Math.max(1, count - 1);
+      const tri = new THREE.Mesh(
+        new THREE.ConeGeometry(0.095, 0.19, 3),
+        new THREE.MeshStandardMaterial({ color: fl5FlagColors[i % fl5FlagColors.length], roughness: 0.6 })
+      );
+      tri.rotation.x = Math.PI;
+      tri.position.set(
+        THREE.MathUtils.lerp(x1, x2, u),
+        y - Math.sin(u * Math.PI) * 0.18,
+        THREE.MathUtils.lerp(z1, z2, u)
+      );
+      fl5Grp.add(tri);
+    }
+  };
+
+  // Helper: ceiling track spotlight bar
+  const addTrackLights = (tx: number, tz: number, len: number, rotY = 0, spots = 3) => {
+    const barGrp = new THREE.Group();
+    barGrp.position.set(tx, fl5CeilY - 0.14, tz);
+    barGrp.rotation.y = rotY;
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.04, 0.06), fl5ShelfWhiteMat);
+    barGrp.add(rail);
+    for (let i = 0; i < spots; i++) {
+      const u = spots === 1 ? 0 : -len * 0.36 + (i / (spots - 1)) * (len * 0.72);
+      const can = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.12, 10), fl5ShelfWhiteMat);
+      can.position.set(u, -0.07, 0);
+      can.rotation.z = i % 2 === 0 ? 0.35 : -0.35;
+      barGrp.add(can);
+    }
+    fl5Grp.add(barGrp);
+  };
+
+  // --- A. LIFT 5 LOBBY + SHOE RACK + FLORAL "ToguMogu PATHSHALA" GLASS ENTRANCE DOOR ---
+  const p5LeftWall = new THREE.Mesh(new THREE.BoxGeometry(1.56, 3.65, 0.14), fl5WhiteWallMat);
+  p5LeftWall.position.set(4.18, fifthFloorY + 1.825, 4.62);
+  const p5RightWall = new THREE.Mesh(new THREE.BoxGeometry(1.56, 3.65, 0.14), fl5WhiteWallMat);
+  p5RightWall.position.set(4.18, fifthFloorY + 1.825, 2.52);
+  // Wooden shoe rack cubby grid right next to Lift 5
+  const shoeRack = new THREE.Group();
+  shoeRack.position.set(4.35, fifthFloorY, 4.38);
+  const srMat = new THREE.MeshStandardMaterial({ color: 0xe6dcc8, roughness: 0.55 });
+  shoeRack.add(new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.38, 0.28), srMat).translateY(0.69));
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 3; c++) {
+      const slot = new THREE.Mesh(
+        new THREE.BoxGeometry(0.27, 0.22, 0.04),
+        new THREE.MeshStandardMaterial({ color: 0xb9aa92, roughness: 0.7 })
+      );
+      slot.position.set(-0.31 + c * 0.31, 0.19 + r * 0.255, -0.13);
+      shoeRack.add(slot);
+    }
+  }
+  const p5Mat = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.025, 1.18), darkMatFloor);
+  p5Mat.position.set(3.88, fifthFloorY + 0.014, 3.46);
+  fl5Grp.add(p5LeftWall, p5RightWall, shoeRack, p5Mat);
+  makeFl5Bunting(3.55, 4.48, 4.82, 4.48, fifthFloorY + 2.55, 6);
+
+  // Door wall directly in front of Lift 5
+  const p5DoorWallTop = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.2, 2.24), fl5WhiteWallMat);
+  p5DoorWallTop.position.set(3.42, fifthFloorY + 3.05, 3.57);
+  const p5DoorWallN = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.48, 0.36), fl5WhiteWallMat);
+  p5DoorWallN.position.set(3.42, fifthFloorY + 1.24, 2.7);
+  const p5DoorWallS = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.48, 0.58), fl5WhiteWallMat);
+  p5DoorWallS.position.set(3.42, fifthFloorY + 1.24, 4.38);
+  fl5Grp.add(p5DoorWallTop, p5DoorWallN, p5DoorWallS);
+
+  // Hinged frameless floral "ToguMogu PATHSHALA" glass door (swings inward -X!)
+  const pathshalaDoorPivot = new THREE.Group();
+  pathshalaDoorPivot.position.set(3.42, fifthFloorY, 2.88);
+  const pGlassPanel = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.16, 2.38),
+    new THREE.MeshStandardMaterial({
+      map: textures.tmPathshalaGlassDoor,
+      transparent: true,
+      roughness: 0.1,
+      metalness: 0.08,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    })
+  );
+  pGlassPanel.rotation.y = Math.PI / 2;
+  pGlassPanel.position.set(0, 1.19, 0.58);
+  const cHandle = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.42, 0.035), brushedSteelMat);
+  cHandle.position.set(0.08, 1.12, 0.94);
+  const cHandleIn = cHandle.clone();
+  cHandleIn.position.x = -0.08;
+  const pathshalaPushSticker = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.13, 0.3),
+    new THREE.MeshStandardMaterial({ map: textures.tmPushSticker, roughness: 0.35, side: THREE.DoubleSide })
+  );
+  pathshalaPushSticker.rotation.y = Math.PI / 2;
+  pathshalaPushSticker.position.set(0.02, 1.12, 0.88);
+  const pDoorFrameTop = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 1.16), brushedSteelMat);
+  pDoorFrameTop.position.set(0, 2.38, 0.58);
+  const pDoorFrameBot = pDoorFrameTop.clone();
+  pDoorFrameBot.position.y = 0.03;
+  pathshalaDoorPivot.add(pGlassPanel, cHandle, cHandleIn, pathshalaPushSticker, pDoorFrameTop, pDoorFrameBot);
+  fl5Grp.add(pathshalaDoorPivot);
+
+  // --- B. PANORAMA LAYOUT (Image 1!): FAR LEFT OFFICE GOLI -> SOLID WHITE WALL -> STRAIGHT CENTRAL GOLI -> RIGHT GLASS CLASSROOM ---
+  // 1) Far LEFT (+Z): Office Corridor (goli) running straight west (-X) with wooden desk on left & white-framed glass door at end!
+  const offWallSouth = new THREE.Mesh(new THREE.BoxGeometry(3.35, 3.65, 0.14), fl5WhiteWallMat);
+  offWallSouth.position.set(1.98, fifthFloorY + 1.825, 6.26);
+  const offWallNorth = new THREE.Mesh(new THREE.BoxGeometry(2.02, 3.65, 0.14), fl5WhiteWallMat);
+  offWallNorth.position.set(1.36, fifthFloorY + 1.825, 4.65);
+  const offEndWallL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.65, 0.32), fl5WhiteWallMat);
+  offEndWallL.position.set(0.42, fifthFloorY + 1.825, 6.12);
+  const offEndWallR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.65, 0.32), fl5WhiteWallMat);
+  offEndWallR.position.set(0.42, fifthFloorY + 1.825, 4.78);
+  const offEndHeader = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.32, 1.56), fl5WhiteWallMat);
+  offEndHeader.position.set(0.42, fifthFloorY + 2.98, 5.45);
+  const offDoorGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.28, 1.06), fl5ClearGlassMat);
+  offDoorGlass.position.set(0.42, fifthFloorY + 1.14, 5.45);
+  const offDoorFrameT = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 1.12), fl5ShelfWhiteMat);
+  offDoorFrameT.position.set(0.42, fifthFloorY + 2.29, 5.45);
+  const offDoorHandle = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.34, 0.04), brushedSteelMat);
+  offDoorHandle.position.set(0.5, fifthFloorY + 1.08, 5.1);
+  // Birch Office desk along the left (+Z) wall of the goli (exact match to Image 1 far-left!)
+  const offDesk = new THREE.Group();
+  offDesk.position.set(2.38, fifthFloorY, 5.9);
+  offDesk.add(
+    new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.04, 0.56), fl5BirchMat).translateY(0.84),
+    new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.84, 0.035), chairBlackMat).translateX(-0.72).translateZ(-0.24).translateY(0.42),
+    new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.84, 0.035), chairBlackMat).translateX(0.72).translateZ(-0.24).translateY(0.42),
+    new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.84, 0.035), chairBlackMat).translateX(-0.72).translateZ(0.24).translateY(0.42),
+    new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.84, 0.035), chairBlackMat).translateX(0.72).translateZ(0.24).translateY(0.42)
+  );
+  fl5Grp.add(offWallSouth, offWallNorth, offEndWallL, offEndWallR, offEndHeader, offDoorGlass, offDoorFrameT, offDoorHandle, offDesk);
+  addTrackLights(1.85, 5.45, 1.5, 0, 2);
+
+  // 2) Signature SOLID WHITE PARTITION WALL straight ahead center-left between Office goli & Central goli (Image 1!)
+  const solidPartWall = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.65, 3.16), fl5WhiteWallMat);
+  solidPartWall.position.set(2.26, fifthFloorY + 1.825, 3.1);
+  // Return wall forming the left (+Z) side of the Central Corridor entrance
+  const corrEntryLeftWall = new THREE.Mesh(new THREE.BoxGeometry(1.98, 3.65, 0.16), fl5WhiteWallMat);
+  corrEntryLeftWall.position.set(1.28, fifthFloorY + 1.825, 1.55);
+  fl5Grp.add(solidPartWall, corrEntryLeftWall);
+
+  // 3) Straight CENTRAL CORRIDOR (Image 2!) running west (-X) from x=+2.26 to x=-5.55 (z = -0.45 .. +1.55)
+  const corrBeigeEndWall = new THREE.Mesh(
+    new THREE.BoxGeometry(0.18, 3.65, 2.25),
+    new THREE.MeshStandardMaterial({ color: 0xd5c3ad, roughness: 0.78 })
+  );
+  corrBeigeEndWall.position.set(-5.55, fifthFloorY + 1.825, 0.55);
+  // Dark brown plastic step-stool + floor mat + light switch at far end of central corridor (Image 2!)
+  const brownStool = new THREE.Group();
+  brownStool.position.set(-5.18, fifthFloorY, 1.12);
+  const stoolMat = new THREE.MeshStandardMaterial({ color: 0x4b3528, roughness: 0.65 });
+  brownStool.add(
+    new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.05, 0.36), stoolMat).translateY(0.24),
+    new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.24, 0.06), stoolMat).translateZ(-0.15).translateY(0.12),
+    new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.24, 0.06), stoolMat).translateZ(0.15).translateY(0.12)
+  );
+  const corrFloorMat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.02, 0.64), darkMatFloor);
+  corrFloorMat.position.set(-5.12, fifthFloorY + 0.012, 0.24);
+  const corrSwitch = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.14, 0.14), fl5ShelfWhiteMat);
+  corrSwitch.position.set(-5.45, fifthFloorY + 1.38, 0.18);
+  // Door header beam across the big Yellow Classroom entrance + short west wall stub
+  const yelDoorHeader = new THREE.Mesh(new THREE.BoxGeometry(4.15, 1.22, 0.16), fl5WhiteWallMat);
+  yelDoorHeader.position.set(-1.68, fifthFloorY + 3.04, 1.55);
+  const corrLeftStubW = new THREE.Mesh(new THREE.BoxGeometry(1.92, 3.65, 0.16), fl5WhiteWallMat);
+  corrLeftStubW.position.set(-4.65, fifthFloorY + 1.825, 1.55);
+  // White structural column on right corner of central corridor entrance (matches Image 2!)
+  const corrColR = new THREE.Mesh(new THREE.BoxGeometry(0.26, 3.65, 0.26), fl5WhiteWallMat);
+  corrColR.position.set(2.26, fifthFloorY + 1.825, -0.45);
+  fl5Grp.add(corrBeigeEndWall, brownStool, corrFloorMat, corrSwitch, yelDoorHeader, corrLeftStubW, corrColR);
+  // Colorful bunting flags draped overhead across corridor entrance + along corridor right side + track spotlights (Image 2!)
+  makeFl5Bunting(2.16, -0.38, 2.16, 1.5, fifthFloorY + 2.66, 7);
+  makeFl5Bunting(-0.4, -0.58, -4.85, -0.58, fifthFloorY + 2.72, 11);
+  addTrackLights(-1.85, 0.55, 2.6, 0, 3);
+
+  // --- C. BIG YELLOW & CHARCOAL CARPET CLASSROOM (Images 2, 3, 4, 5, 6, 8 — ALL 4 WALLS!) ---
+  // Floor: charcoal carpet stopping before glass doors to expose sunlit cream tile strip (exact match to balcony photo!)
+  const yelCarpet = new THREE.Mesh(new THREE.PlaneGeometry(5.55, 4.22), fl5CarpetMat);
+  yelCarpet.rotation.x = -Math.PI / 2;
+  yelCarpet.position.set(-2.68, fifthFloorY + 0.015, 4.26);
+  // West Yellow Accent Wall (Images 4 & 8!)
+  const yelWestWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.65, 5.75), fl5YellowWallMat);
+  yelWestWall.position.set(-5.52, fifthFloorY + 1.825, 4.38);
+  // East Cream Wall facing Table & Tall Vertical Window (Image 5!)
+  const yelEastWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.65, 5.75), fl5WhiteWallMat);
+  yelEastWall.position.set(0.36, fifthFloorY + 1.825, 4.38);
+  // Curved white inner wall corner at doorway (Image 3!)
+  const curvedCorner = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.68, 0.68, 3.65, 20, 1, false, Math.PI, Math.PI / 2),
+    fl5WhiteWallMat
+  );
+  curvedCorner.position.set(0.28, fifthFloorY + 1.825, 2.3);
+  // Dome CCTV camera near ceiling above alphabet chart (Image 3!)
+  const cctvDome = new THREE.Mesh(
+    new THREE.SphereGeometry(0.09, 12, 10),
+    fl5ShelfWhiteMat
+  );
+  cctvDome.position.set(-0.08, fl5CeilY - 0.32, 2.02);
+  const cctvLens = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), chairBlackMat);
+  cctvLens.position.set(-0.14, fl5CeilY - 0.34, 2.08);
+
+  // Articulated 3-panel WHITE BI-FOLD ACCORDION DOOR folded open on the doorway edge (EXACT match to Image 2!)
+  const biFoldGrp = new THREE.Group();
+  biFoldGrp.position.set(-3.45, fifthFloorY, 1.56);
+  const bfMat = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.4 });
+  const bfPanel1 = new THREE.Mesh(new THREE.BoxGeometry(0.34, 2.42, 0.045), bfMat);
+  bfPanel1.position.set(0.16, 1.21, 0.14);
+  bfPanel1.rotation.y = 0.72;
+  const bfPanel2 = new THREE.Mesh(new THREE.BoxGeometry(0.34, 2.42, 0.045), bfMat);
+  bfPanel2.position.set(0.3, 1.21, 0.34);
+  bfPanel2.rotation.y = -0.68;
+  const bfPanel3 = new THREE.Mesh(new THREE.BoxGeometry(0.34, 2.42, 0.045), bfMat);
+  bfPanel3.position.set(0.45, 1.21, 0.56);
+  bfPanel3.rotation.y = 0.74;
+  biFoldGrp.add(bfPanel1, bfPanel2, bfPanel3);
+
+  // Alphabet charts (Aa-Zz & অ-আ-ই-ঈ) on the curved corner wall (Image 3!)
+  const chartEn = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.56, 0.76),
+    new THREE.MeshStandardMaterial({ map: textures.tmAlphaChartEn, roughness: 0.6 })
+  );
+  chartEn.position.set(0.24, fifthFloorY + 1.56, 2.86);
+  chartEn.rotation.y = -Math.PI / 2;
+  const chartBn = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.54, 0.72),
+    new THREE.MeshStandardMaterial({ map: textures.tmAlphaChartBn, roughness: 0.6 })
+  );
+  chartBn.position.set(0.24, fifthFloorY + 1.52, 3.55);
+  chartBn.rotation.y = -Math.PI / 2;
+
+  // West Yellow Wall props (Image 8 & Image 4!): 5x2 cubby shelf, 2x2 shelf by balcony, clock, AC, light switches, zebra-blind window
+  addCubbyShelf(-5.22, 3.65, 5, 3.15, Math.PI / 2);
+  addCubbyShelf(-5.22, 6.22, 2, 1.28, Math.PI / 2);
+  addWallAc(-5.32, fifthFloorY + 3.04, 3.95, Math.PI / 2);
+  addWallClock(-5.42, fifthFloorY + 2.42, 2.88, Math.PI / 2);
+  const ySwitchPlate = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.14, 0.28), fl5ShelfWhiteMat);
+  ySwitchPlate.position.set(-5.42, fifthFloorY + 1.38, 2.55);
+  const yZebraWin = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.38, 1.48),
+    new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xe0f2fe, emissiveIntensity: 0.5, roughness: 0.25 })
+  );
+  yZebraWin.rotation.y = Math.PI / 2;
+  yZebraWin.position.set(-5.42, fifthFloorY + 1.88, 6.22);
+  const yWinFrame = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.54, 0.06), darkMetalMat);
+  yWinFrame.position.set(-5.4, fifthFloorY + 1.88, 5.53);
+  addTrackLights(-4.2, 4.1, 2.2, Math.PI / 2, 3);
+
+  // --- SOUTH BALCONY SLIDING GLASS DOORS + TILED BALCONY + RAILINGS + SAFETY NET + REAL 3D OUTSIDE VIEW ---
+  // Sunlit glossy cream tile reflection stripes right inside the sliding glass doors (matching photo!)
+  const sunStripMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.58,
+    depthWrite: false,
+  });
+  for (const sx of [-2.4, -1.5, -0.55, -3.55]) {
+    const patch = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.24), sunStripMat);
+    patch.rotation.x = -Math.PI / 2;
+    patch.position.set(sx, fifthFloorY + 0.022, 6.72);
+    fl5Grp.add(patch);
+    const patch2 = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.08), sunStripMat);
+    patch2.rotation.x = -Math.PI / 2;
+    patch2.position.set(sx, fifthFloorY + 0.022, 6.94);
+    fl5Grp.add(patch2);
+  }
+
+  // Real cream-tiled outdoor balcony slab + overhead soffit overhang
+  const balcFloor = new THREE.Mesh(new THREE.BoxGeometry(6.15, 0.16, 1.52), lobbyFloorTileMat);
+  balcFloor.position.set(-2.58, fifthFloorY - 0.08, 7.92);
+  const balcSoffit = new THREE.Mesh(new THREE.BoxGeometry(6.25, 0.18, 1.56), fl5WhiteWallMat);
+  balcSoffit.position.set(-2.58, fl5CeilY + 0.02, 7.94);
+  // Subtle right-side concrete planter curb & right fixed window kneewall
+  const balcLowWallR = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.62, 0.18), fl5WhiteWallMat);
+  balcLowWallR.position.set(-4.84, fifthFloorY + 0.31, 7.18);
+  const planterLedge = new THREE.Mesh(
+    new THREE.BoxGeometry(0.46, 0.64, 1.32),
+    new THREE.MeshStandardMaterial({ color: 0xd5d8dc, roughness: 0.78 })
+  );
+  planterLedge.position.set(-4.24, fifthFloorY + 0.32, 7.86);
+
+  // Crystal-clear black-framed sliding glass doors (4 vertical panels, ultra-low black bottom track!)
+  const balcGlass = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.85, 3.05),
+    new THREE.MeshStandardMaterial({
+      color: 0xf0f9ff,
+      transparent: true,
+      opacity: 0.12,
+      roughness: 0.06,
+      metalness: 0.12,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    })
+  );
+  balcGlass.position.set(-2.58, fifthFloorY + 1.62, 7.18);
+  const balcBottomTrack = new THREE.Mesh(new THREE.BoxGeometry(5.95, 0.07, 0.1), darkMetalMat);
+  balcBottomTrack.position.set(-2.58, fifthFloorY + 0.035, 7.18);
+  const balcTopRail = new THREE.Mesh(new THREE.BoxGeometry(5.95, 0.09, 0.12), darkMetalMat);
+  balcTopRail.position.set(-2.58, fifthFloorY + 3.12, 7.18);
+  // Slim floor-to-ceiling black aluminum vertical mullions
+  for (const mx of [-5.42, -4.18, -2.55, -1.05, 0.24]) {
+    const mull = new THREE.Mesh(new THREE.BoxGeometry(0.085, 3.14, 0.095), darkMetalMat);
+    mull.position.set(mx, fifthFloorY + 1.6, 7.18);
+    fl5Grp.add(mull);
+  }
+
+  // Dark charcoal-grey horizontal balcony railings (dense lower louvers + slim upper horizontal bars!)
+  const railDarkMat = new THREE.MeshStandardMaterial({ color: 0x3f4348, roughness: 0.52, metalness: 0.38 });
+  for (let r = 0; r < 5; r++) {
+    const louver = new THREE.Mesh(new THREE.BoxGeometry(6.15, 0.065, 0.035), railDarkMat);
+    louver.position.set(-2.58, fifthFloorY + 0.18 + r * 0.1, 8.62);
+    fl5Grp.add(louver);
+  }
+  for (let r = 0; r < 5; r++) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(6.15, 0.032, 0.032), railDarkMat);
+    bar.position.set(-2.58, fifthFloorY + 0.72 + r * 0.12, 8.62);
+    fl5Grp.add(bar);
+  }
+  // Vertical railing posts + upper horizontal safety grille enclosing side & front balcony edge
+  for (const px of [-5.45, -3.95, -2.45, -0.95, 0.35]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.045, 3.32, 0.045), railDarkMat);
+    post.position.set(px, fifthFloorY + 1.66, 8.62);
+    fl5Grp.add(post);
+  }
+  // Side balcony safety bars on west edge (-X)
+  for (let r = 0; r < 8; r++) {
+    const sBar = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.025, 1.48), railDarkMat);
+    sBar.position.set(-4.35, fifthFloorY + 1.32 + r * 0.24, 7.9);
+    fl5Grp.add(sBar);
+  }
+  // Subtle crisp diamond-mesh child safety netting texture on front balcony opening
+  const netCanvas = document.createElement('canvas');
+  netCanvas.width = 64;
+  netCanvas.height = 64;
+  const nctx = netCanvas.getContext('2d');
+  if (nctx) {
+    nctx.clearRect(0, 0, 64, 64);
+    nctx.strokeStyle = 'rgba(70, 74, 80, 0.34)';
+    nctx.lineWidth = 2;
+    nctx.beginPath();
+    nctx.moveTo(0, 0);
+    nctx.lineTo(64, 64);
+    nctx.moveTo(64, 0);
+    nctx.lineTo(0, 64);
+    nctx.stroke();
+  }
+  const netTex = new THREE.CanvasTexture(netCanvas);
+  netTex.wrapS = THREE.RepeatWrapping;
+  netTex.wrapT = THREE.RepeatWrapping;
+  netTex.repeat.set(34, 14);
+  const safetyNet = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.88, 2.05),
+    new THREE.MeshBasicMaterial({ map: netTex, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false })
+  );
+  safetyNet.position.set(-2.58, fifthFloorY + 2.25, 8.61);
+
+  // 2 Pink rectangular planter boxes on concrete ledge + lush green potted balcony foliage (matching photo!)
+  const plantLeafMat = new THREE.MeshStandardMaterial({ color: 0x2f6d3b, roughness: 0.72 });
+  const plantLightMat = new THREE.MeshStandardMaterial({ color: 0x4e8c4d, roughness: 0.74 });
+  const pinkPotMat = new THREE.MeshStandardMaterial({ color: 0xe695ba, roughness: 0.6 });
+  for (const pz of [7.52, 8.08]) {
+    const pot = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.48), pinkPotMat);
+    pot.position.set(-4.24, fifthFloorY + 0.75, pz);
+    const tuft1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.14, 0), plantLightMat);
+    tuft1.position.set(-4.22, fifthFloorY + 0.94, pz - 0.1);
+    const tuft2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16, 0), plantLeafMat);
+    tuft2.position.set(-4.25, fifthFloorY + 0.98, pz + 0.11);
+    fl5Grp.add(pot, tuft1, tuft2);
+  }
+  // Lush green balcony plants rising behind the far-right window glass panel
+  for (const [fx, fy, fz, rad] of [
+    [-4.85, 0.98, 7.65, 0.34],
+    [-5.18, 1.32, 7.82, 0.38],
+    [-4.72, 1.48, 8.02, 0.28],
+    [-5.05, 1.82, 7.65, 0.32],
+    [-5.25, 0.88, 7.48, 0.28],
+  ] as [number, number, number, number][]) {
+    const foliage = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(rad, 0),
+      rad > 0.33 ? plantLeafMat : plantLightMat
+    );
+    foliage.position.set(fx, fifthFloorY + fy, fz);
+    fl5Grp.add(foliage);
+  }
+
+  // REALISTIC 3D OUTSIDE VIEW: Sunlit bright Dhaka morning sky + multi-story neighboring apartment buildings!
+  const extSky = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 14),
+    new THREE.MeshBasicMaterial({ color: 0xf6f8fb, side: THREE.DoubleSide })
+  );
+  extSky.position.set(-2.58, fifthFloorY + 3.2, 19.5);
+  const aptMatWarm = new THREE.MeshStandardMaterial({ color: 0xefe3d5, roughness: 0.82 });
+  const aptMatCream = new THREE.MeshStandardMaterial({ color: 0xf6f3ee, roughness: 0.8 });
+  const aptMatRecess = new THREE.MeshStandardMaterial({ color: 0xc2b6a8, roughness: 0.88 });
+  const aptWinMat = new THREE.MeshStandardMaterial({ color: 0x7a8a99, roughness: 0.25, metalness: 0.35 });
+  const aptYellowMat = new THREE.MeshStandardMaterial({ color: 0xebb93d, roughness: 0.7 });
+  // Build two neighboring multi-story Dhaka apartment facades across the bright gap (z = 13.8 & z = 14.6)
+  const buildNeighborApt = (bx: number, bz: number, bw: number, floors: number, hasYellowAccent: boolean) => {
+    const bGrp = new THREE.Group();
+    bGrp.position.set(bx, fifthFloorY - 3.6, bz);
+    const totalH = floors * 2.15;
+    const core = new THREE.Mesh(new THREE.BoxGeometry(bw, totalH, 1.4), aptMatWarm);
+    core.position.y = totalH * 0.5;
+    bGrp.add(core);
+    for (let f = 0; f < floors; f++) {
+      const fy = f * 2.15 + 1.05;
+      // Floor slab overhang
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.24, 0.16, 1.75), aptMatCream);
+      slab.position.set(0, fy - 0.98, -0.2);
+      bGrp.add(slab);
+      // Recessed balcony openings + dark window panes + exterior railings
+      for (const ox of [-bw * 0.28, bw * 0.22]) {
+        const recess = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.34, 1.65, 0.2), aptMatRecess);
+        recess.position.set(ox, fy - 0.08, -0.68);
+        const win = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.24, 1.38, 0.06), aptWinMat);
+        win.position.set(ox, fy - 0.05, -0.78);
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.34, 0.04, 0.04), railDarkMat);
+        rail.position.set(ox, fy - 0.44, -0.95);
+        const rail2 = rail.clone();
+        rail2.position.y = fy - 0.62;
+        bGrp.add(recess, win, rail, rail2);
+      }
+      if (hasYellowAccent) {
+        const accent = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.08, 0.14), aptYellowMat);
+        accent.position.set(-bw * 0.04, fy - 0.06, -0.82);
+        bGrp.add(accent);
+      }
+    }
+    // Rooftop green plants peeking over parapet
+    const roofPlant = new THREE.Mesh(new THREE.DodecahedronGeometry(0.48, 0), plantLightMat);
+    roofPlant.position.set(bw * 0.18, totalH + 0.35, -0.55);
+    bGrp.add(roofPlant);
+    fl5Grp.add(bGrp);
+  };
+  buildNeighborApt(0.4, 14.4, 4.9, 5, false);
+  buildNeighborApt(-5.35, 13.7, 5.1, 4, true);
+
+  // Subtle sunlight point light flooding IN from the balcony to brighten cream tile edge
+  const balcSunLight = new THREE.PointLight(0xfffaf0, 2.2, 12);
+  balcSunLight.position.set(-2.5, fifthFloorY + 2.2, 8.2);
+  fl5Grp.add(
+    balcFloor, balcSoffit, balcLowWallR, planterLedge, balcGlass, balcBottomTrack,
+    balcTopRail, safetyNet, extSky, balcSunLight
+  );
+
+  // East Table Wall props (Image 5!): tall vertical window w/ roller blind + 3x2 white cubby shelf underneath
+  const eastTallWin = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.42, 2.35),
+    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, emissive: 0xe0f2fe, emissiveIntensity: 0.48, roughness: 0.25 })
+  );
+  eastTallWin.rotation.y = -Math.PI / 2;
+  eastTallWin.position.set(0.25, fifthFloorY + 1.92, 5.58);
+  const eastWinFrame = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.42, 1.52), darkMetalMat);
+  eastWinFrame.position.set(0.28, fifthFloorY + 1.92, 5.58);
+  addCubbyShelf(0.08, 5.58, 3, 1.68, -Math.PI / 2);
+
+  // Large SQUARE grey-top kids table + 8 birch/grey mini chairs (2 on every side — exact match to Image 5!)
+  const yTableGrp = new THREE.Group();
+  yTableGrp.position.set(-1.38, fifthFloorY, 5.22);
+  const ytTop = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.06, 1.54), fl5DeskTopMat);
+  ytTop.position.y = 0.52;
+  yTableGrp.add(ytTop);
+  for (const lx of [-0.67, 0.67]) {
+    for (const lz of [-0.67, 0.67]) {
+      const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.52, 0.06), fl5BirchMat);
+      l.position.set(lx, 0.26, lz);
+      yTableGrp.add(l);
+    }
+  }
+  for (const off of [-0.36, 0.36]) {
+    addKidsChair(yTableGrp, off, -0.92, 0);
+    addKidsChair(yTableGrp, off, 0.92, Math.PI);
+    addKidsChair(yTableGrp, -0.92, off, Math.PI / 2);
+    addKidsChair(yTableGrp, 0.92, off, -Math.PI / 2);
+  }
+
+  fl5Grp.add(
+    yelCarpet, yelWestWall, yelEastWall, curvedCorner, cctvDome, cctvLens,
+    biFoldGrp, chartEn, chartBn, ySwitchPlate, yZebraWin, yWinFrame,
+    eastTallWin, eastWinFrame, yTableGrp
+  );
+  // Colorful bunting strings around balcony glass, curved alphabet corner & east wall (Images 3, 4, 5, 6!)
+  makeFl5Bunting(-5.25, 6.96, 0.15, 6.96, fifthFloorY + 2.75, 11);
+  makeFl5Bunting(0.16, 2.35, 0.16, 6.85, fifthFloorY + 2.82, 10);
+  makeFl5Bunting(-3.65, 1.72, 0.12, 2.25, fifthFloorY + 2.8, 9);
+
+  // --- D. RIGHT SIDE (-Z): GLASS-WALLED CLASSROOM 1 (Matches both corner & outer glass wall photos!) ---
+  const g1BackWall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.65, 0.16), fl5MintWallMat);
+  g1BackWall.position.set(0.2, fifthFloorY + 1.825, -4.02);
+  // Crystal-clear lower glass wall facing entrance lobby (+X at x=+2.26) + slim silver panel joints + upper taped kids artwork!
+  const g1EastClear = new THREE.Mesh(new THREE.PlaneGeometry(3.62, 3.25), fl5ClearGlassMat);
+  g1EastClear.rotation.y = Math.PI / 2;
+  g1EastClear.position.set(2.26, fifthFloorY + 1.62, -2.26);
+  const g1EastArt = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.52, 1.55),
+    new THREE.MeshStandardMaterial({
+      map: textures.tmKidsArtGlass,
+      transparent: true,
+      roughness: 0.16,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    })
+  );
+  g1EastArt.rotation.y = Math.PI / 2;
+  g1EastArt.position.set(2.28, fifthFloorY + 2.34, -2.26);
+  // South Glass Corner facing central corridor (+Z at z=-0.45) + taped kids artwork strip along top edge
+  const g1SouthGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3.25), fl5ClearGlassMat);
+  g1SouthGlass.position.set(1.06, fifthFloorY + 1.62, -0.45);
+  const g1SouthArt = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.28, 1.48),
+    new THREE.MeshStandardMaterial({
+      map: textures.tmKidsArtGlass,
+      transparent: true,
+      roughness: 0.16,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    })
+  );
+  g1SouthArt.position.set(1.06, fifthFloorY + 2.36, -0.43);
+  // Brushed-silver vertical glass corner bead & frameless pane seams + slim floor/top channels
+  const g1CornerSeam = new THREE.Mesh(new THREE.BoxGeometry(0.035, 3.26, 0.035), brushedSteelMat);
+  g1CornerSeam.position.set(2.26, fifthFloorY + 1.62, -0.45);
+  for (const sz of [-1.36, -2.28, -3.18]) {
+    const seam = new THREE.Mesh(new THREE.BoxGeometry(0.025, 3.26, 0.025), brushedSteelMat);
+    seam.position.set(2.26, fifthFloorY + 1.62, sz);
+    fl5Grp.add(seam);
+  }
+  const g1RailE = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 3.66), brushedSteelMat);
+  g1RailE.position.set(2.26, fifthFloorY + 0.03, -2.26);
+  const g1RailS = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.06, 0.06), brushedSteelMat);
+  g1RailS.position.set(1.06, fifthFloorY + 0.03, -0.45);
+  const g1TopE = g1RailE.clone();
+  g1TopE.position.y = fifthFloorY + 3.24;
+  const g1TopS = g1RailS.clone();
+  g1TopS.position.y = fifthFloorY + 3.24;
+
+  // Black perforated plastic waiting chairs lined cleanly outside the glass wall & corner (matching both photos!)
+  addParentChair(2.68, -0.68, Math.PI / 2);
+  addParentChair(2.68, -1.48, Math.PI / 2);
+  addParentChair(2.68, -2.28, Math.PI / 2);
+  addParentChair(2.68, -3.08, Math.PI / 2);
+  addParentChair(1.92, -0.1, 0.25);
+
+  // Back wall INSIDE Glass Classroom 1 visible directly through corner glass: 4x2 white cubby shelf, crimson photo pin-board, clock & AC!
+  addCubbyShelf(0.45, -3.68, 4, 2.85, 0);
+  const g1PinBoard = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.18, 0.84),
+    new THREE.MeshStandardMaterial({ map: textures.tmPhotoPinboard, roughness: 0.55 })
+  );
+  g1PinBoard.position.set(-0.22, fifthFloorY + 1.24, -3.85);
+  g1PinBoard.rotation.x = -0.1;
+  addWallClock(-0.22, fifthFloorY + 2.28, -3.89, 0);
+  addWallAc(0.85, fifthFloorY + 2.98, -3.82, 0);
+
+  // Hexagonal petal-shaped wooden kids group table + 6 birch/grey mini chairs inside Glass Classroom 1
+  const petalGrp = new THREE.Group();
+  petalGrp.position.set(0.85, fifthFloorY, -2.08);
+  const petalTop = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.055, 6), fl5BirchMat);
+  petalTop.position.y = 0.52;
+  petalGrp.add(petalTop);
+  for (let i = 0; i < 6; i++) {
+    const ang = (i * Math.PI) / 3;
+    const lx = Math.cos(ang) * 0.68;
+    const lz = Math.sin(ang) * 0.68;
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.52, 8), fl5BirchMat);
+    leg.position.set(lx, 0.26, lz);
+    petalGrp.add(leg);
+    addKidsChair(petalGrp, Math.cos(ang) * 1.15, Math.sin(ang) * 1.15, -ang + Math.PI / 2);
+  }
+  fl5Grp.add(
+    g1BackWall, g1EastClear, g1EastArt, g1SouthGlass, g1SouthArt,
+    g1CornerSeam, g1RailE, g1RailS, g1TopE, g1TopS, g1PinBoard, petalGrp
+  );
+
+  // --- E. MINT-BLUE ALCOVE ALONG RIGHT OF CENTRAL CORRIDOR (Image 2 right edge + Image 7!) ---
+  const mintAlcoveWall = new THREE.Mesh(new THREE.BoxGeometry(3.85, 3.65, 0.16), fl5MintWallMat);
+  mintAlcoveWall.position.set(-3.55, fifthFloorY + 1.825, -1.32);
+  const mintSideReturn = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.65, 0.96), fl5MintWallMat);
+  mintSideReturn.position.set(-1.68, fifthFloorY + 1.825, -0.88);
+  // White 4x2 cubby shelf flush against mint wall (east edge peeks into Image 2 with the red QR stand!)
+  addCubbyShelf(-3.35, -1.04, 4, 2.85, 0);
+  // Tabletop props from Image 7: red QR stand, Fresh white tissue box, clear water pitcher & glass!
+  const qrStand = new THREE.Mesh(
+    new THREE.BoxGeometry(0.14, 0.22, 0.04),
+    new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.35 })
+  );
+  qrStand.position.set(-2.08, fifthFloorY + 0.91, -0.96);
+  const tissueBox = new THREE.Mesh(
+    new THREE.BoxGeometry(0.24, 0.12, 0.14),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 })
+  );
+  tissueBox.position.set(-2.34, fifthFloorY + 0.86, -0.98);
+  const waterPitcher = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.06, 0.075, 0.24, 12),
+    new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.6, roughness: 0.1 })
+  );
+  waterPitcher.position.set(-2.68, fifthFloorY + 0.92, -1.0);
+  const waterGlass = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.032, 0.028, 0.11, 10),
+    new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.6, roughness: 0.1 })
+  );
+  waterGlass.position.set(-2.54, fifthFloorY + 0.855, -0.98);
+  // Crimson photo pin-board leaning against mint wall + round clock + split AC (Image 7!)
+  const pinBoard = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.42, 0.96),
+    new THREE.MeshStandardMaterial({ map: textures.tmPhotoPinboard, roughness: 0.55 })
+  );
+  pinBoard.position.set(-3.55, fifthFloorY + 1.32, -1.21);
+  pinBoard.rotation.x = -0.14;
+  addWallClock(-3.45, fifthFloorY + 2.38, -1.22, 0);
+  addWallAc(-3.55, fifthFloorY + 3.04, -1.16, 0);
+  fl5Grp.add(mintAlcoveWall, mintSideReturn, qrStand, tissueBox, waterPitcher, waterGlass, pinBoard);
+
+  // --- F. RIGHT-HAND GOLI BESIDE GLASS CLASSROOM 1 (z=-4.02..-5.82) -> CHARCOAL-CARPET CLASSROOM (RIGHT) + END WINDOW + RIGHT-SIDE WASHROOM ---
+  // Corridor ceiling lighting & light left wall backing Glass Classroom 1
+  const rGoliLight = new THREE.PointLight(0xfffaf0, 1.65, 12);
+  rGoliLight.position.set(-1.6, fl5CeilY - 0.45, -4.92);
+  fl5Grp.add(rGoliLight);
+  addTrackLights(-0.85, -4.92, 2.4, 0, 2);
+
+  // Far wall of the right-hand goli: bright END WINDOW with metal security grille & zebra blind!
+  const goliEndWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.65, 2.15), fl5WhiteWallMat);
+  goliEndWall.position.set(-5.85, fifthFloorY + 1.825, -4.92);
+  const goliEndWinBg = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.18, 1.38),
+    new THREE.MeshBasicMaterial({ color: 0xf0f7ff })
+  );
+  goliEndWinBg.rotation.y = Math.PI / 2;
+  goliEndWinBg.position.set(-5.74, fifthFloorY + 1.85, -4.92);
+  for (let b = 0; b < 5; b++) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.028, 1.18), darkMetalMat);
+    bar.position.set(-5.72, fifthFloorY + 1.28 + b * 0.24, -4.92);
+    fl5Grp.add(bar);
+  }
+  const goliEndBlind = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.18, 0.62),
+    new THREE.MeshStandardMaterial({ color: 0xeae5dc, roughness: 0.72 })
+  );
+  goliEndBlind.rotation.y = Math.PI / 2;
+  goliEndBlind.position.set(-5.71, fifthFloorY + 2.22, -4.92);
+  fl5Grp.add(goliEndWall, goliEndWinBg, goliEndBlind);
+
+  // RIGHT wall of the goli separating the Charcoal-Carpet Classroom (x=+1.6..-2.6 open doorway!) from the Washroom section
+  const rGoliWallR = new THREE.Mesh(new THREE.BoxGeometry(3.35, 3.65, 0.16), fl5WhiteWallMat);
+  rGoliWallR.position.set(-4.22, fifthFloorY + 1.825, -5.82);
+  const rGoliHeader = new THREE.Mesh(new THREE.BoxGeometry(4.25, 1.15, 0.16), fl5WhiteWallMat);
+  rGoliHeader.position.set(-0.45, fifthFloorY + 3.08, -5.82);
+  // Subtle mint side wall framing entrance of Charcoal-Carpet classroom (matches Image 1 left edge!)
+  const rClassMintSide = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.65, 3.55), fl5MintWallMat);
+  rClassMintSide.position.set(1.68, fifthFloorY + 1.825, -7.62);
+  // Soft pale lime-cream far wall on the right of the Charcoal-Carpet classroom (matches Image 2!)
+  const rClassLimeWall = new THREE.Mesh(
+    new THREE.BoxGeometry(0.16, 3.65, 3.55),
+    new THREE.MeshStandardMaterial({ color: 0xdce4b8, roughness: 0.78 })
+  );
+  rClassLimeWall.position.set(-2.62, fifthFloorY + 1.825, -7.62);
+  // Dark charcoal carpet leaving crisp cream tile entry strip right along the mint wall (exact match to Image 1!)
+  const rClassCarpet = new THREE.Mesh(new THREE.PlaneGeometry(3.85, 3.15), fl5CarpetMat);
+  rClassCarpet.rotation.x = -Math.PI / 2;
+  rClassCarpet.position.set(-0.72, fifthFloorY + 0.015, -7.65);
+
+  // Big North Window with metal security grille + half-lowered striped zebra blind (exact match to both attached photos!)
+  const zWinBg = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.15, 1.48),
+    new THREE.MeshBasicMaterial({ color: 0xf4f8fc })
+  );
+  zWinBg.position.set(-0.55, fifthFloorY + 1.85, -9.32);
+  const zWinFrameT = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.07, 0.08), darkMetalMat);
+  zWinFrameT.position.set(-0.55, fifthFloorY + 2.58, -9.3);
+  const zWinFrameB = zWinFrameT.clone();
+  zWinFrameB.position.y = fifthFloorY + 1.12;
+  for (let b = 0; b < 5; b++) {
+    const gBar = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.028, 0.03), brushedSteelMat);
+    gBar.position.set(-0.55, fifthFloorY + 1.24 + b * 0.24, -9.28);
+    fl5Grp.add(gBar);
+  }
+  for (const gx of [-1.25, -0.55, 0.15]) {
+    const gV = new THREE.Mesh(new THREE.BoxGeometry(0.028, 1.42, 0.03), brushedSteelMat);
+    gV.position.set(gx, fifthFloorY + 1.85, -9.28);
+    fl5Grp.add(gV);
+  }
+  // Striped zebra roller blind half-lowered over upper half of window
+  const blindMatSolid = new THREE.MeshStandardMaterial({ color: 0xe6dfd3, roughness: 0.78 });
+  for (let s = 0; s < 5; s++) {
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.095, 0.02), blindMatSolid);
+    stripe.position.set(-0.55, fifthFloorY + 2.48 - s * 0.18, -9.25);
+    fl5Grp.add(stripe);
+  }
+  // Bright sunlit grille-shadow bars cast across the dark charcoal carpet (iconic signature of both photos!)
+  const cShadowMat = new THREE.MeshBasicMaterial({
+    color: 0xffe8d6,
+    transparent: true,
+    opacity: 0.38,
+    depthWrite: false,
+  });
+  for (let s = 0; s < 4; s++) {
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 0.14), cShadowMat);
+    beam.rotation.x = -Math.PI / 2;
+    beam.rotation.z = -0.22;
+    beam.position.set(-0.68, fifthFloorY + 0.022, -7.85 + s * 0.28);
+    fl5Grp.add(beam);
+  }
+  // Low white 2x2 cubby shelf tucked into the corner beside the window + wooden kids easel/chair (Image 2!)
+  addCubbyShelf(-2.05, -8.98, 2, 1.05, 0);
+  const easelGrp = new THREE.Group();
+  easelGrp.position.set(-1.95, fifthFloorY, -7.65);
+  easelGrp.rotation.y = 0.55;
+  const eBoard = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.04), fl5ShelfWhiteMat);
+  eBoard.position.y = 0.88;
+  const eLegL = new THREE.Mesh(new THREE.BoxGeometry(0.045, 1.12, 0.045), fl5BirchMat);
+  eLegL.position.set(-0.24, 0.55, 0.08);
+  eLegL.rotation.x = -0.18;
+  const eLegR = eLegL.clone();
+  eLegR.position.x = 0.24;
+  easelGrp.add(eBoard, eLegL, eLegR);
+  // Warm sunlight flooding in through zebra-blind window
+  const rClassSun = new THREE.PointLight(0xfff7e6, 1.55, 10);
+  rClassSun.position.set(-0.55, fifthFloorY + 1.95, -8.55);
+
+  fl5Grp.add(
+    rGoliWallR, rGoliHeader, rClassMintSide, rClassLimeWall, rClassCarpet,
+    zWinBg, zWinFrameT, zWinFrameB, easelGrp, rClassSun
+  );
+  makeFl5Bunting(-2.4, -6.2, 1.4, -6.2, fifthFloorY + 2.75, 8);
+
+  // RIGHT side near far end of the right-hand goli (z=-5.82): WASHROOM (ওয়াশরুম)
+  const p5WashDoor = new THREE.Mesh(new THREE.BoxGeometry(0.92, 2.22, 0.08), walnutMat);
+  p5WashDoor.position.set(-4.35, fifthFloorY + 1.11, -5.74);
+  const p5WashHandle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.035, 0.08), brushedSteelMat);
+  p5WashHandle.position.set(-4.05, fifthFloorY + 1.04, -5.68);
+  const p5WashSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.92, 0.28),
+    new THREE.MeshStandardMaterial({ map: textures.tmWashroomSign, roughness: 0.35 })
+  );
+  p5WashSign.position.set(-4.35, fifthFloorY + 2.48, -5.71);
+  fl5Grp.add(p5WashDoor, p5WashHandle, p5WashSign);
+
+  group.add(fl5Grp);
+
+  // =========================================================================
   // 5. FLOATING 3D DESTINATION MAP PIN BEACON OVER THE 7-STORY ROOF
   // =========================================================================
   const destinationPin = new THREE.Group();
@@ -2907,11 +3825,18 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
     rightDoor.position.x = doorCenterX + 0.6 + slideDist;
   };
 
-  // Lift sliding steel door controller per floor (G, 2, 3 — slides cleanly along ±Z!)
-  const setLiftDoorOpenAmount = (floor: 'G' | '2' | '3', open01: number) => {
+  // Lift sliding steel door controller per floor (G, 2, 3, 5 — slides cleanly along ±Z!)
+  const setLiftDoorOpenAmount = (floor: 'G' | '2' | '3' | '5', open01: number) => {
     const clamped = THREE.MathUtils.clamp(open01, 0, 1);
     const slideDist = clamped * 0.54;
-    const portal = floor === 'G' ? liftPortalG : floor === '2' ? liftPortal2 : liftPortal3;
+    const portal =
+      floor === 'G'
+        ? liftPortalG
+        : floor === '2'
+        ? liftPortal2
+        : floor === '3'
+        ? liftPortal3
+        : liftPortal5;
     portal.leftDoor.position.z = liftCenterZ - liftDoorW * 0.5 - slideDist;
     portal.rightDoor.position.z = liftCenterZ + liftDoorW * 0.5 + slideDist;
   };
@@ -2922,9 +3847,20 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
     circleDoorPivot.rotation.y = -clamped * 1.42;
   };
 
-  // Traveling elevator cabin height controller (G=1.08 .. 2=5.65 .. 3=9.65)
+  // Floor 5 floral glass "ToguMogu PATHSHALA" door swing controller (0 = closed, 1 = swung inward -X)
+  const setPathshalaDoorOpenAmount = (open01: number) => {
+    const clamped = THREE.MathUtils.clamp(open01, 0, 1);
+    pathshalaDoorPivot.rotation.y = -clamped * 1.42;
+  };
+
+  // Toggle obstructing exterior Floor 5 facade slices off while inside ToguMogu Pathshala
+  const setFloor5InteriorView = (active: boolean) => {
+    fl5ExteriorMaskGrp.visible = !active;
+  };
+
+  // Traveling elevator cabin height controller (G=1.08 .. 2=5.65 .. 3=9.65 .. 5=13.85)
   const setLiftCabinY = (localY: number) => {
-    liftCabin.position.y = THREE.MathUtils.clamp(localY, floorY, thirdFloorY);
+    liftCabin.position.y = THREE.MathUtils.clamp(localY, floorY, fifthFloorY);
   };
 
   // Helper to transform local anchor positions/lookTargets into world coordinates
@@ -2977,6 +3913,10 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
         pos: toWorld(5.68, thirdFloorY + 0.08, 3.46),
         look: toWorld(4.2, thirdFloorY + 0.45, 3.46),
       },
+      liftCabin5: {
+        pos: toWorld(5.68, fifthFloorY + 0.08, 3.46),
+        look: toWorld(4.2, fifthFloorY + 0.45, 3.46),
+      },
       liftExit2: {
         pos: toWorld(3.55, upperFloorY + 0.04, 2.2),
         look: toWorld(-0.4, upperFloorY + 0.4, -2.0),
@@ -2989,14 +3929,69 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
         pos: toWorld(4.22, thirdFloorY + 0.04, 3.46),
         look: toWorld(3.0, thirdFloorY + 0.45, 3.46),
       },
+      liftWaiting5: {
+        pos: toWorld(4.22, fifthFloorY + 0.04, 3.46),
+        look: toWorld(3.0, fifthFloorY + 0.45, 3.46),
+      },
       circleDoorPass: {
         pos: toWorld(2.75, thirdFloorY + 0.04, 3.46),
         look: toWorld(1.85, thirdFloorY + 0.45, 1.45),
+      },
+      pathshalaDoorPass: {
+        pos: toWorld(3.05, fifthFloorY + 0.04, 3.25),
+        look: toWorld(-1.2, fifthFloorY + 0.45, 0.9),
       },
       circleLobbyCam: {
         // Framed just inside lobby looking west-southwest so BOTH walnut door straight ahead & red "The Circle" logo on LEFT wall read clearly!
         pos: toWorld(4.74, thirdFloorY + 1.48, 2.88),
         look: toWorld(3.42, thirdFloorY + 1.38, 3.88),
+      },
+      pathshalaLobbyCam: {
+        pos: toWorld(4.96, fifthFloorY + 1.72, 2.55),
+        look: toWorld(2.2, fifthFloorY + 1.28, 3.35),
+      },
+      // EXACT Image 1 Panorama: ultra-wide view inside floral door seeing far-left Office goli, white wall, central bunting corridor & right Glass Classroom!
+      pathshalaPanoramaCam: {
+        pos: toWorld(3.38, fifthFloorY + 1.88, 1.92),
+        look: toWorld(-2.8, fifthFloorY + 1.14, 1.15),
+      },
+      pathshalaOfficeCam: {
+        pos: toWorld(3.48, fifthFloorY + 1.76, 5.18),
+        look: toWorld(0.0, fifthFloorY + 1.15, 5.65),
+      },
+      // EXACT Image 2 view: wide pulled-back shot straight down central bunting corridor!
+      pathshalaCorridorCam: {
+        pos: toWorld(3.25, fifthFloorY + 1.82, 0.58),
+        look: toWorld(-5.55, fifthFloorY + 1.15, 0.55),
+      },
+      // Wide shot of the entire Big Yellow Classroom (carpet, alphabet charts, yellow wall, shelves, AC, clock & balcony edge!)
+      pathshalaYellowCam: {
+        pos: toWorld(0.28, fifthFloorY + 1.85, 2.02),
+        look: toWorld(-5.15, fifthFloorY + 1.12, 4.95),
+      },
+      // Wide shot looking out balcony sliding glass toward tiled balcony, pink planters, railings & sunlit Dhaka buildings!
+      pathshalaYellowBalconyCam: {
+        pos: toWorld(-2.55, fifthFloorY + 1.75, 1.75),
+        look: toWorld(-2.65, fifthFloorY + 1.22, 10.2),
+      },
+      pathshalaGlass1Cam: {
+        pos: toWorld(4.55, fifthFloorY + 1.78, -0.35),
+        look: toWorld(0.35, fifthFloorY + 1.14, -2.35),
+      },
+      // Wide shot of mint-blue wall, white 4x2 shelf, red QR stand, tissue box, water pitcher & crimson photo pin-board!
+      pathshalaMintShelfCam: {
+        pos: toWorld(-0.95, fifthFloorY + 1.74, 1.48),
+        look: toWorld(-3.55, fifthFloorY + 1.18, -1.25),
+      },
+      // Right-hand goli past Glass Classroom 1 looking at Charcoal-Carpet Zebra-Blind classroom on RIGHT!
+      pathshalaGlass2Cam: {
+        pos: toWorld(2.15, fifthFloorY + 1.72, -4.78),
+        look: toWorld(-1.15, fifthFloorY + 1.18, -8.35),
+      },
+      // Looking straight down the right-hand goli toward END WINDOW & WASHROOM on the RIGHT!
+      pathshalaWashroomCam: {
+        pos: toWorld(-1.25, fifthFloorY + 1.68, -4.85),
+        look: toWorld(-5.75, fifthFloorY + 1.32, -5.35),
       },
       staffHeadWorld: toWorld(2.35, floorY + 1.98, 1.32),
       commuterSpots: {
@@ -3036,6 +4031,22 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
           pos: toWorld(4.95, thirdFloorY + 0.04, -3.35),
           look: toWorld(6.5, thirdFloorY + 0.55, -5.8),
         },
+        pathshala_lobby: {
+          pos: toWorld(2.85, fifthFloorY + 0.04, 1.35),
+          look: toWorld(-1.5, fifthFloorY + 0.45, 0.65),
+        },
+        pathshala_yellow: {
+          pos: toWorld(-2.45, fifthFloorY + 0.04, 3.65),
+          look: toWorld(-4.5, fifthFloorY + 0.45, 5.2),
+        },
+        pathshala_glass1: {
+          pos: toWorld(1.85, fifthFloorY + 0.04, -0.1),
+          look: toWorld(0.88, fifthFloorY + 0.45, -2.18),
+        },
+        pathshala_glass2: {
+          pos: toWorld(-1.25, fifthFloorY + 0.04, -4.88),
+          look: toWorld(-5.65, fifthFloorY + 0.45, -5.25),
+        },
       },
       zones: {
         lobby: {
@@ -3063,19 +4074,32 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
           look: toWorld(-1.05, upperFloorY + 1.12, -2.5),
         },
         circle_cafe: {
-          // Wide heroic panorama framing TV fluted wall, mural amphitheater, NESCAFÉ bar, tables, chess & bunting!
           pos: toWorld(-3.2, thirdFloorY + 2.02, 4.25),
           look: toWorld(3.8, thirdFloorY + 1.25, -2.6),
         },
         circle_games: {
-          // Crisp view of Carrom board, woven rug stage, 3 peach arches & balcony daylight windows!
           pos: toWorld(-1.6, thirdFloorY + 1.82, 1.85),
           look: toWorld(-6.6, thirdFloorY + 1.15, -2.65),
         },
         circle_counter: {
-          // Exact framing showing Washroom Goli entrance + Tasu's Kitchen (left) -> Curved white Billing Reception (center) -> Pillar -> NESCAFÉ + KitKat (right)!
           pos: toWorld(3.15, thirdFloorY + 1.72, -0.75),
           look: toWorld(3.45, thirdFloorY + 1.28, -6.25),
+        },
+        pathshala_lobby: {
+          pos: toWorld(3.38, fifthFloorY + 1.88, 1.92),
+          look: toWorld(-2.8, fifthFloorY + 1.14, 1.15),
+        },
+        pathshala_yellow: {
+          pos: toWorld(0.28, fifthFloorY + 1.85, 2.02),
+          look: toWorld(-5.15, fifthFloorY + 1.12, 4.95),
+        },
+        pathshala_glass1: {
+          pos: toWorld(4.55, fifthFloorY + 1.78, -0.35),
+          look: toWorld(0.35, fifthFloorY + 1.14, -2.35),
+        },
+        pathshala_glass2: {
+          pos: toWorld(2.15, fifthFloorY + 1.72, -4.78),
+          look: toWorld(-1.15, fifthFloorY + 1.18, -8.35),
         },
       },
     };
@@ -3089,6 +4113,8 @@ export function buildToguMoguHubBuilding(textures: DhakaTextureLibrary): ToguMog
     setDoorOpenAmount,
     setLiftDoorOpenAmount,
     setCircleDoorOpenAmount,
+    setPathshalaDoorOpenAmount,
+    setFloor5InteriorView,
     setLiftCabinY,
     getWorldAnchors,
   };

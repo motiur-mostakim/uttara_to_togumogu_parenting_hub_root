@@ -116,6 +116,13 @@ export interface DhakaTextureLibrary {
   tmFlutedCreamWall: THREE.CanvasTexture;
   tmWashroomSign: THREE.CanvasTexture;
   tmCircleHeader: THREE.CanvasTexture;
+  tmLiftDisplay5: THREE.CanvasTexture;
+  tmPathshalaGlassDoor: THREE.CanvasTexture;
+  tmPushSticker: THREE.CanvasTexture;
+  tmKidsArtGlass: THREE.CanvasTexture;
+  tmAlphaChartEn: THREE.CanvasTexture;
+  tmAlphaChartBn: THREE.CanvasTexture;
+  tmPhotoPinboard: THREE.CanvasTexture;
   createHighwaySign: (top: string, mid: string, bottom: string) => THREE.CanvasTexture;
   dispose: () => void;
 }
@@ -5241,6 +5248,300 @@ function makeTmFlutedCreamWallTexture(maxAniso: number): THREE.CanvasTexture {
   return finalizeTexture(canvas, maxAniso, 3, 1);
 }
 
+/** Transparent glass entrance door decal: ToguMogu PATHSHALA badge + hand-painted flowers & leaves */
+function makeTmPathshalaGlassDoorTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 1024;
+  const ctx = canvas.getContext('2d')!;
+  ctx.clearRect(0, 0, 512, 1024);
+
+  // Subtle frosted glass tint across whole door
+  ctx.fillStyle = 'rgba(241, 245, 249, 0.14)';
+  ctx.fillRect(0, 0, 512, 1024);
+
+  // Rounded white top logo plaque
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+  ctx.beginPath();
+  ctx.roundRect(24, 52, 464, 178, 36);
+  ctx.fill();
+
+  // ToguMogu geometric icon cluster (purple cloud, orange diamond, red hexagon, red triangle)
+  ctx.fillStyle = '#7e22ce';
+  ctx.beginPath();
+  ctx.arc(76, 134, 34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f97316';
+  ctx.save();
+  ctx.translate(114, 98);
+  ctx.rotate(Math.PI / 4);
+  ctx.fillRect(-14, -14, 28, 28);
+  ctx.restore();
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath();
+  ctx.arc(134, 138, 22, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath();
+  ctx.moveTo(108, 168);
+  ctx.lineTo(126, 198);
+  ctx.lineTo(90, 198);
+  ctx.closePath();
+  ctx.fill();
+
+  // "ToguMogu" (orange-coral) + "PATHSHALA" (deep purple)
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ea580c';
+  ctx.font = '900 54px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('ToguMogu', 178, 110);
+  ctx.fillStyle = '#581c87';
+  ctx.font = '900 48px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('PATHSHALA', 178, 172);
+
+  // Hand-painted colorful bottom flowers & green leaves (exact photo feel!)
+  const drawFlower = (cx: number, cy: number, r: number, color: string, centerCol: string, petals: number) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = color;
+    for (let i = 0; i < petals; i++) {
+      ctx.rotate((Math.PI * 2) / petals);
+      ctx.beginPath();
+      ctx.ellipse(r * 0.65, 0, r * 0.55, r * 0.28, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = centerCol;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+
+  // Bottom green leafy stems
+  const leafCols = ['#15803d', '#16a34a', '#166534', '#22c55e'];
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = leafCols[i % leafCols.length];
+    ctx.save();
+    ctx.translate(44 + i * 62, 950 + (i % 2) * 18);
+    ctx.rotate((i - 3.5) * 0.14);
+    ctx.beginPath();
+    ctx.ellipse(0, -68, 22, 74, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  drawFlower(98, 690, 62, '#fde047', '#dc2626', 6);
+  drawFlower(256, 705, 58, '#f87171', '#be123c', 7);
+  drawFlower(412, 790, 68, '#f472b6', '#be185d', 5);
+  drawFlower(186, 845, 52, '#ef4444', '#facc15', 6);
+  drawFlower(322, 895, 44, '#fb923c', '#7c2d12', 6);
+  drawFlower(82, 868, 42, '#facc15', '#b45309', 5);
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+/** Cute pink vertical PUSH door sticker */
+function makeTmPushStickerTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 320;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#fce7f3';
+  ctx.beginPath();
+  ctx.roundRect(6, 6, 116, 308, 20);
+  ctx.fill();
+  ctx.strokeStyle = '#db2777';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath();
+  ctx.arc(64, 58, 14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(50, 78, 28, 38);
+
+  ctx.fillStyle = '#581c87';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '900 42px "Plus Jakarta Sans", sans-serif';
+  ['P', 'U', 'S', 'H'].forEach((ch, idx) => {
+    ctx.fillText(ch, 64, 152 + idx * 42);
+  });
+  return finalizeTexture(canvas, maxAniso);
+}
+
+/** Transparent glass partition overlaid with colorful taped children's paintings */
+function makeTmKidsArtGlassTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 640;
+  const ctx = canvas.getContext('2d')!;
+  ctx.clearRect(0, 0, 1024, 640);
+
+  // Subtle architectural glass sheen
+  ctx.fillStyle = 'rgba(226, 232, 240, 0.16)';
+  ctx.fillRect(0, 0, 1024, 640);
+
+  const drawDrawing = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    bg: string,
+    accent1: string,
+    accent2: string,
+    mode: number
+  ) => {
+    ctx.fillStyle = '#fffdf8';
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x, y, w, h);
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(x + 10, y + 10, w - 20, h - 20);
+
+    if (mode === 0) {
+      ctx.fillStyle = accent1;
+      ctx.fillRect(x + 10, y + h * 0.52, w - 20, h * 0.4);
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(x + w * 0.5, y + h * 0.36, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = accent2;
+      ctx.beginPath();
+      ctx.arc(x + w * 0.5, y + h * 0.62, 42, 0, Math.PI, false);
+      ctx.fill();
+    } else if (mode === 1) {
+      ctx.fillStyle = accent1;
+      ctx.beginPath();
+      ctx.arc(x + w * 0.35, y + h * 0.3, 18, 0, Math.PI * 2);
+      ctx.arc(x + w * 0.65, y + h * 0.3, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = accent2;
+      ctx.fillRect(x + w * 0.28, y + h * 0.52, 22, 48);
+      ctx.fillRect(x + w * 0.58, y + h * 0.52, 22, 48);
+    } else {
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(x + 10, y + h * 0.58, w - 20, h * 0.34);
+      ctx.fillStyle = accent1;
+      ctx.beginPath();
+      ctx.arc(x + w * 0.72, y + h * 0.38, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = accent2;
+      ctx.fillRect(x + w * 0.18, y + h * 0.45, 58, 38);
+    }
+    ctx.fillStyle = 'rgba(255, 251, 235, 0.78)';
+    ctx.fillRect(x + w * 0.1, y - 6, 30, 12);
+    ctx.fillRect(x + w * 0.75, y - 6, 30, 12);
+  };
+
+  drawDrawing(48, 36, 192, 168, '#bae6fd', '#facc15', '#15803d', 2);
+  drawDrawing(292, 44, 184, 162, '#ffffff', '#ef4444', '#3b82f6', 1);
+  drawDrawing(540, 32, 198, 170, '#7dd3fc', '#f472b6', '#f97316', 0);
+  drawDrawing(790, 50, 182, 160, '#fef3c7', '#ef4444', '#16a34a', 2);
+
+  drawDrawing(56, 232, 188, 164, '#ef4444', '#f97316', '#fde047', 0);
+  drawDrawing(308, 240, 186, 162, '#fef9c3', '#16a34a', '#dc2626', 2);
+  drawDrawing(552, 236, 190, 172, '#fbcfe8', '#e11d48', '#2563eb', 1);
+  drawDrawing(112, 424, 212, 168, '#dbeafe', '#0284c7', '#f59e0b', 0);
+
+  return finalizeTexture(canvas, maxAniso);
+}
+
+function makeTmAlphaChartEnTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 384;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#fef9c3';
+  ctx.fillRect(0, 0, 384, 512);
+  ctx.strokeStyle = '#ca8a04';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(8, 8, 368, 496);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '800 38px "Plus Jakarta Sans", sans-serif';
+  const rows = [
+    'Aa Bb Cc Dd',
+    'Ee Ff Gg Hh',
+    'Ii Jj Kk Ll',
+    'Mm Nn Oo Pp',
+    'Qq Rr Ss Tt',
+    'Uu Vv Ww Xx',
+    'Yy Zz',
+  ];
+  rows.forEach((r, i) => {
+    ctx.fillStyle = i % 2 === 0 ? '#b91c1c' : '#9a3412';
+    ctx.fillText(r, 192, 66 + i * 64);
+  });
+  return finalizeTexture(canvas, maxAniso);
+}
+
+function makeTmAlphaChartBnTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 384;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#fef3c7';
+  ctx.fillRect(0, 0, 384, 512);
+  ctx.strokeStyle = '#b91c1c';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(8, 8, 368, 496);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#991b1b';
+  ctx.font = '800 54px "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif';
+  const rows = ['অ  আ  ই  ঈ', 'উ  ঊ  ঋ  এ', 'ঐ  ও  ঔ'];
+  rows.forEach((r, i) => {
+    ctx.fillText(r, 192, 118 + i * 135);
+  });
+  return finalizeTexture(canvas, maxAniso);
+}
+
+function makeTmPhotoPinboardTexture(maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 640;
+  canvas.height = 448;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#9f1239';
+  ctx.fillRect(0, 0, 640, 448);
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(7, 7, 626, 434);
+
+  const cols = ['#fde68a', '#bae6fd', '#fecdd3', '#bbf7d0', '#ddd6fe'];
+  for (let r = 0; r < 2; r++) {
+    for (let c = 0; c < 6; c++) {
+      const px = 38 + c * 96;
+      const py = 40 + r * 102;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(px, py, 78, 80);
+      ctx.fillStyle = cols[(r * 3 + c) % cols.length];
+      ctx.fillRect(px + 6, py + 6, 66, 56);
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(px + 39, py + 3, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  for (let c = 0; c < 5; c++) {
+    const px = 54 + c * 112;
+    const py = 266;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(px, py, 82, 108);
+    ctx.fillStyle = cols[(c + 2) % cols.length];
+    ctx.fillRect(px + 7, py + 7, 68, 78);
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.arc(px + 41, py + 4, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  return finalizeTexture(canvas, maxAniso);
+}
+
 export function createDhakaTextures(maxAniso: number): DhakaTextureLibrary {
   const created: THREE.Texture[] = [];
   const track = <T extends THREE.Texture>(t: T): T => {
@@ -5383,6 +5684,13 @@ export function createDhakaTextures(maxAniso: number): DhakaTextureLibrary {
   const tmChessBoard = track(makeTmChessBoardTexture(maxAniso));
   const tmWovenRug = track(makeTmWovenRugTexture(maxAniso));
   const tmFlutedCreamWall = track(makeTmFlutedCreamWallTexture(maxAniso));
+  const tmLiftDisplay5 = track(makeTmLiftDisplayTexture('5', maxAniso));
+  const tmPathshalaGlassDoor = track(makeTmPathshalaGlassDoorTexture(maxAniso));
+  const tmPushSticker = track(makeTmPushStickerTexture(maxAniso));
+  const tmKidsArtGlass = track(makeTmKidsArtGlassTexture(maxAniso));
+  const tmAlphaChartEn = track(makeTmAlphaChartEnTexture(maxAniso));
+  const tmAlphaChartBn = track(makeTmAlphaChartBnTexture(maxAniso));
+  const tmPhotoPinboard = track(makeTmPhotoPinboardTexture(maxAniso));
 
   return {
     roadAsphalt,
@@ -5500,6 +5808,13 @@ export function createDhakaTextures(maxAniso: number): DhakaTextureLibrary {
     tmFlutedCreamWall,
     tmWashroomSign,
     tmCircleHeader,
+    tmLiftDisplay5,
+    tmPathshalaGlassDoor,
+    tmPushSticker,
+    tmKidsArtGlass,
+    tmAlphaChartEn,
+    tmAlphaChartBn,
+    tmPhotoPinboard,
     createHighwaySign: (top, mid, bottom) =>
       track(makeHighwaySignTexture(top, mid, bottom, maxAniso)),
     dispose: () => {

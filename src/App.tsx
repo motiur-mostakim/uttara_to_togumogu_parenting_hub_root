@@ -222,7 +222,7 @@ export default function App() {
   const [isCheckingOut, setIsCheckingOut] = useState<boolean>(false);
   const [billPaid, setBillPaid] = useState<boolean>(false);
   const [shopDialogue, setShopDialogue] = useState<ShopDialogueBubble | null>(null);
-  const [liftRide, setLiftRide] = useState<{ targetFloor: 'G' | '2' | '3'; seq: number } | null>(null);
+  const [liftRide, setLiftRide] = useState<{ targetFloor: 'G' | '2' | '3' | '5'; seq: number } | null>(null);
   const [isRidingLift, setIsRidingLift] = useState<boolean>(false);
 
   // Leguna stop-and-go state (Stand, Gol Chottor, Khalpar) & ৳10 arrival fare state
@@ -1199,7 +1199,7 @@ export default function App() {
   );
 
   const handleRideLift = useCallback(
-    (targetFloor: 'G' | '2' | '3') => {
+    (targetFloor: 'G' | '2' | '3' | '5') => {
       voiceNavigator.unlockAudio();
       cancelShopSequence();
       voiceNavigator.stop();
@@ -1210,10 +1210,16 @@ export default function App() {
     [cancelShopSequence]
   );
 
-  const handleLiftRideComplete = useCallback((floor: 'G' | '2' | '3') => {
+  const handleLiftRideComplete = useCallback((floor: 'G' | '2' | '3' | '5') => {
     setIsRidingLift(false);
     setInteriorZone(
-      floor === '3' ? 'circle_cafe' : floor === '2' ? 'upper_floor' : 'lift_stairs'
+      floor === '5'
+        ? 'pathshala_lobby'
+        : floor === '3'
+        ? 'circle_cafe'
+        : floor === '2'
+        ? 'upper_floor'
+        : 'lift_stairs'
     );
   }, []);
 
@@ -2329,11 +2335,16 @@ export default function App() {
                         <span className="text-[10px] sm:text-xs font-semibold text-purple-200 mr-0.5 whitespace-nowrap">
                           {isRidingLift ? 'চলছে...' : 'লিফট:'}
                         </span>
-                        {(['G', '2', '3'] as const).map((fl) => {
+                        {(['G', '2', '3', '5'] as const).map((fl) => {
                           const currentFloor =
-                            interiorZone === 'circle_cafe' ||
-                            interiorZone === 'circle_games' ||
-                            interiorZone === 'circle_counter'
+                            interiorZone === 'pathshala_lobby' ||
+                            interiorZone === 'pathshala_yellow' ||
+                            interiorZone === 'pathshala_glass1' ||
+                            interiorZone === 'pathshala_glass2'
+                              ? '5'
+                              : interiorZone === 'circle_cafe' ||
+                                interiorZone === 'circle_games' ||
+                                interiorZone === 'circle_counter'
                               ? '3'
                               : interiorZone === 'upper_floor'
                               ? '2'
@@ -2357,7 +2368,9 @@ export default function App() {
                                   ? 'নিচতলা (রিসেপশন ও শপ)'
                                   : fl === '2'
                                   ? '২য় তলা (Upper Floor)'
-                                  : '৩য় তলা (The Circle Cafe)'
+                                  : fl === '3'
+                                  ? '৩য় তলা (The Circle Cafe)'
+                                  : '৫ম তলা (ToguMogu Pathshala ভিডিও ট্যুর)'
                               }
                             >
                               {fl}
@@ -2404,6 +2417,51 @@ export default function App() {
                     </div>
                   )}
 
+                {/* Floor 5: ToguMogu Pathshala quick view strip + guided video tour replay */}
+                {tourPhase === 'interior' &&
+                  (interiorZone === 'pathshala_lobby' ||
+                    interiorZone === 'pathshala_yellow' ||
+                    interiorZone === 'pathshala_glass1' ||
+                    interiorZone === 'pathshala_glass2') && (
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1.5 border-b border-white/10">
+                      <span className="text-[11px] font-bold text-amber-300 whitespace-nowrap shrink-0 mr-1">
+                        Pathshala:
+                      </span>
+                      {(
+                        [
+                          { id: 'pathshala_lobby', label: 'লবি ও অফিস' },
+                          { id: 'pathshala_yellow', label: 'হলুদ ক্লাসরুম' },
+                          { id: 'pathshala_glass1', label: 'গ্লাস ক্লাসরুম ১' },
+                          { id: 'pathshala_glass2', label: 'গ্লাস ২ ও ওয়াশরুম' },
+                        ] as { id: InteriorZone; label: string }[]
+                      ).map((view) => {
+                        const active = interiorZone === view.id;
+                        return (
+                          <button
+                            key={view.id}
+                            type="button"
+                            onClick={() => handleSelectInteriorZone(view.id)}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-amber-400 text-slate-950'
+                                : 'bg-white/8 text-slate-200 hover:bg-white/15'
+                            }`}
+                          >
+                            {view.label}
+                          </button>
+                        );
+                      })}
+                      <button
+                        type="button"
+                        onClick={() => handleRideLift('5')}
+                        disabled={isRidingLift}
+                        className="ml-auto px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 bg-purple-600/80 hover:bg-purple-500 text-white cursor-pointer disabled:opacity-50"
+                      >
+                        {isRidingLift ? 'ট্যুর চলছে...' : '▶ ভিডিও ট্যুর'}
+                      </button>
+                    </div>
+                  )}
+
                 <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2">
                   {/* Clean Segmented Interior Zones */}
                   <div className="flex items-center gap-1 bg-black/40 p-1 rounded-xl overflow-x-auto no-scrollbar max-w-full">
@@ -2413,6 +2471,7 @@ export default function App() {
                         { id: 'lift_stairs', label: 'সিঁড়ি ও লিফট' },
                         { id: 'upper_floor', label: '২য় তলা' },
                         { id: 'circle_cafe', label: '৩য় তলা · The Circle' },
+                        { id: 'pathshala_lobby', label: '৫ম তলা · পাঠশালা' },
                         { id: 'playzone', label: basketItems.diapers ? 'ডায়াপার ✓' : 'ডায়াপার' },
                         { id: 'lounge', label: basketItems.books ? 'বই ও স্ট্রলার ✓' : 'বই ও স্ট্রলার' },
                         { id: 'shop', label: basketItems.toys ? 'খেলনা ও ডল ✓' : 'খেলনা ও ডল' },
@@ -2423,7 +2482,11 @@ export default function App() {
                         (interiorZone === z.id ||
                           (z.id === 'circle_cafe' &&
                             (interiorZone === 'circle_games' ||
-                              interiorZone === 'circle_counter')));
+                              interiorZone === 'circle_counter')) ||
+                          (z.id === 'pathshala_lobby' &&
+                            (interiorZone === 'pathshala_yellow' ||
+                              interiorZone === 'pathshala_glass1' ||
+                              interiorZone === 'pathshala_glass2')));
                       return (
                         <button
                           key={z.id}
@@ -2433,6 +2496,8 @@ export default function App() {
                             active
                               ? z.id === 'circle_cafe'
                                 ? 'bg-rose-500 text-white'
+                                : z.id === 'pathshala_lobby'
+                                ? 'bg-amber-400 text-slate-950'
                                 : 'bg-teal-500 text-slate-950'
                               : 'text-slate-300 hover:text-white hover:bg-white/10'
                           }`}

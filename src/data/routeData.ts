@@ -74,7 +74,11 @@ export type InteriorZone =
   | 'upper_floor'
   | 'circle_cafe'
   | 'circle_games'
-  | 'circle_counter';
+  | 'circle_counter'
+  | 'pathshala_lobby'
+  | 'pathshala_yellow'
+  | 'pathshala_glass1'
+  | 'pathshala_glass2';
 export type DriveControlMode = 'auto' | 'manual';
 
 export interface VehicleConfig {
@@ -795,6 +799,46 @@ export const INTERIOR_ZONES: Record<
       'এখানে রয়েছে নেসক্যাফে কফি বার, তাসুস বিলিং কাউন্টার, কোকাকোলা চিলার ও পোলার আইসক্রিম ফ্রিজার। পছন্দের কফি বা স্ন্যাকস অর্ডার করুন।',
     voiceEn:
       'Order fresh coffee and snacks at the glowing NESCAFÉ bar and curved white Tasu\'s billing counter, flanked by the Coca-Cola chiller and Polar ice-cream freezer.',
+  },
+  pathshala_lobby: {
+    id: 'pathshala_lobby',
+    nameBn: '৫ম তলা · পাঠশালা লবি ও অফিস',
+    nameEn: 'ToguMogu Pathshala Lobby & Office Corridor',
+    descBn: 'লিফট ৫ থেকে নেমে জুতার র‍্যাক ও ফুল-আঁকা ToguMogu PATHSHALA গ্লাস দরজা; ভেতরে ঢুকেই হাতের বামে অফিস গলি।',
+    voiceBn:
+      'স্বাগতম ৫ম তলার টগুমগু পাঠশালায়! লিফট থেকে নেমে ফুল আঁকা গ্লাস দরজা খুলে ঢুকলেই হাতের বাম পাশে অফিস গলি, সামনে হলুদ ক্লাসরুম এবং ডান পাশে গ্লাসে ঘেরা দুটি ক্লাসরুম ও একদম শেষে ওয়াশরুম।',
+    voiceEn:
+      'Welcome to ToguMogu Pathshala on Floor 5! Step off the lift through the floral glass entrance door; the office corridor is immediately on your left, the yellow classroom ahead-left, two glass classrooms on the right, and the washroom at the far right end.',
+  },
+  pathshala_yellow: {
+    id: 'pathshala_yellow',
+    nameBn: 'হলুদ ক্লাসরুম (বাম পাশে)',
+    nameEn: 'Yellow & Charcoal Carpet Classroom',
+    descBn: 'বাম পাশে ফোল্ডিং দরজার ভেতরে হলুদ দেয়াল, ডার্ক গ্রে কার্পেট, কাবি শেলফ, বাচ্চাদের টেবিল, বর্ণমালা চার্ট ও ব্যালকনি জানালা।',
+    voiceBn:
+      'এটি বাম পাশের বড় হলুদ ক্লাসরুম। এখানে রয়েছে ডার্ক গ্রে কার্পেট, বর্ণমালা পোস্টার, লম্বা হোয়াইট শেলফ, বাচ্চাদের চেয়ার-টেবিল ও খোলা ব্যালকনির আলো।',
+    voiceEn:
+      'This is the left-side yellow classroom with charcoal carpet, alphabet wall posters, low white cubby shelves, wooden kids tables, and bright balcony sliding glass.',
+  },
+  pathshala_glass1: {
+    id: 'pathshala_glass1',
+    nameBn: 'গ্লাস ক্লাসরুম ১ (ডান পাশে)',
+    nameEn: 'Glass Classroom 1 — Art & Group Table',
+    descBn: 'প্রবেশ করেই ডান পাশে গ্লাসে ঘেরা ক্লাসরুম: গ্লাসে বাচ্চাদের আঁকা ছবি, ফুলের মতো গ্রুপ টেবিল, লাল ফটো পিন-বোর্ড ও অভিভাবকদের চেয়ার।',
+    voiceBn:
+      'ভেতরে ঢুকেই ডান পাশে রয়েছে বাচ্চাদের আঁকা ছবিতে সাজানো প্রথম গ্লাস ক্লাসরুম। ভেতরে ফুল-আকৃতির গ্রুপ টেবিল, মিন্ট দেয়াল ও ফটো পিন-বোর্ড আছে।',
+    voiceEn:
+      'Right inside on your right is the first glass-walled classroom decorated with kids artwork, featuring a petal-shaped group table, mint wall, and photo pin-board.',
+  },
+  pathshala_glass2: {
+    id: 'pathshala_glass2',
+    nameBn: 'গ্লাস ক্লাসরুম ২ ও ওয়াশরুম',
+    nameEn: 'Glass Classroom 2 & Far-Right Washroom',
+    descBn: 'ডান পাশে আরেকটু সামনে দ্বিতীয় গ্লাসে ঘেরা ক্লাসরুম, এবং ডান পাশের একদম শেষ মাথায় ওয়াশরুম।',
+    voiceBn:
+      'ডান পাশে সামনে এগিয়ে দ্বিতীয় গ্লাস ক্লাসরুম, আর একদম ডান পাশের শেষ মাথায় রয়েছে ওয়াশরুম।',
+    voiceEn:
+      'Further forward on the right is the second glass-walled classroom, with the washroom located at the far right end.',
   },
 };
 

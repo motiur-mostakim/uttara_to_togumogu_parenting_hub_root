@@ -103,7 +103,7 @@ interface DhakaRouteCanvasProps {
   legunaOccupiedExtraSeats?: number;
   legunaStopActivity?: LegunaStopActivity | null;
   legunaHandingCash?: boolean;
-  liftRide?: { targetFloor: 'G' | '2' | '3'; seq: number } | null;
+  liftRide?: { targetFloor: 'G' | '2' | '3' | '5'; seq: number } | null;
   isPlaying: boolean;
   speedMultiplier: number;
   showRouteRibbon: boolean;
@@ -117,7 +117,7 @@ interface DhakaRouteCanvasProps {
   onObstacleCollision?: (info: ObstacleCollisionInfo) => void;
   onManualBrake?: (speedKmh: number) => void;
   onGameFinish?: () => void;
-  onLiftRideComplete?: (floor: 'G' | '2' | '3') => void;
+  onLiftRideComplete?: (floor: 'G' | '2' | '3' | '5') => void;
   onLiftChime?: (dir: 'up' | 'down' | 'arrive') => void;
 }
 
@@ -312,15 +312,17 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
     doorOpenAmount: 0,
     liftAnimActive: false,
     liftSeqProcessed: 0,
-    liftFromFloor: 'G' as 'G' | '2' | '3',
-    liftTargetFloor: '2' as 'G' | '2' | '3',
+    liftFromFloor: 'G' as 'G' | '2' | '3' | '5',
+    liftTargetFloor: '2' as 'G' | '2' | '3' | '5',
     liftTimer: 0,
     liftStartChimeFired: false,
     liftArriveChimeFired: false,
     liftDoorG: 0,
     liftDoor2: 0,
     liftDoor3: 0,
+    liftDoor5: 0,
     circleDoorOpen: 0,
+    pathshalaDoorOpen: 0,
     liftCabinLocalY: 1.08,
     yawLookOffset: 0,
     pitchLookOffset: 0,
@@ -2033,16 +2035,23 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
           setCommuterPose(t * 8.2, 0.44, false, true);
         }
       } else if (st.tourPhase === 'interior') {
-        const floorYFor = (f: 'G' | '2' | '3') => (f === 'G' ? 1.08 : f === '2' ? 5.65 : 9.65);
-        const floorRank = (f: 'G' | '2' | '3') => (f === 'G' ? 0 : f === '2' ? 1 : 2);
-        const zoneToFloor = (z: InteriorZone): 'G' | '2' | '3' =>
-          z === 'circle_cafe' || z === 'circle_games' || z === 'circle_counter'
+        const floorYFor = (f: 'G' | '2' | '3' | '5') =>
+          f === 'G' ? 1.08 : f === '2' ? 5.65 : f === '3' ? 9.65 : 13.85;
+        const floorRank = (f: 'G' | '2' | '3' | '5') =>
+          f === 'G' ? 0 : f === '2' ? 1 : f === '3' ? 2 : 3;
+        const zoneToFloor = (z: InteriorZone): 'G' | '2' | '3' | '5' =>
+          z === 'pathshala_lobby' ||
+          z === 'pathshala_yellow' ||
+          z === 'pathshala_glass1' ||
+          z === 'pathshala_glass2'
+            ? '5'
+            : z === 'circle_cafe' || z === 'circle_games' || z === 'circle_counter'
             ? '3'
             : z === 'upper_floor'
             ? '2'
             : 'G';
 
-        // Trigger smooth interactive Lift Ride (G <-> 2 <-> 3) whenever a new liftRide seq arrives!
+        // Trigger smooth interactive Lift Ride (G <-> 2 <-> 3 <-> 5) whenever a new liftRide seq arrives!
         if (st.liftRide && st.liftRide.seq !== sim.liftSeqProcessed) {
           sim.liftSeqProcessed = st.liftRide.seq;
           sim.liftFromFloor = zoneToFloor(st.interiorZone);
@@ -2064,23 +2073,50 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
           const toF = sim.liftTargetFloor;
           const goingUp = floorRank(toF) >= floorRank(fromF);
           const toCircle = toF === '3';
-          // No shopping basket in hand when visiting or heading to Floor 3 (The Circle Cafe)!
-          const carryBasket = fromF !== '3' && toF !== '3';
+          const toPathshala = toF === '5';
+          // No shopping basket in hand when visiting Floor 3 (The Circle) or Floor 5 (Pathshala)!
+          const carryBasket = fromF !== '3' && fromF !== '5' && toF !== '3' && toF !== '5';
 
           const startCabinPos =
-            fromF === 'G' ? hubAnchors.liftCabinG.pos : fromF === '2' ? hubAnchors.liftCabin2.pos : hubAnchors.liftCabin3.pos;
+            fromF === 'G'
+              ? hubAnchors.liftCabinG.pos
+              : fromF === '2'
+              ? hubAnchors.liftCabin2.pos
+              : fromF === '3'
+              ? hubAnchors.liftCabin3.pos
+              : hubAnchors.liftCabin5.pos;
           const endCabinPos =
-            toF === 'G' ? hubAnchors.liftCabinG.pos : toF === '2' ? hubAnchors.liftCabin2.pos : hubAnchors.liftCabin3.pos;
+            toF === 'G'
+              ? hubAnchors.liftCabinG.pos
+              : toF === '2'
+              ? hubAnchors.liftCabin2.pos
+              : toF === '3'
+              ? hubAnchors.liftCabin3.pos
+              : hubAnchors.liftCabin5.pos;
           const startWaitPos =
-            fromF === 'G' ? hubAnchors.liftWaitingG.pos : fromF === '2' ? hubAnchors.liftExit2.pos : hubAnchors.liftWaiting3.pos;
+            fromF === 'G'
+              ? hubAnchors.liftWaitingG.pos
+              : fromF === '2'
+              ? hubAnchors.liftExit2.pos
+              : fromF === '3'
+              ? hubAnchors.liftWaiting3.pos
+              : hubAnchors.liftWaiting5.pos;
           const endExitPos =
             toF === 'G'
               ? hubAnchors.commuterSpots.lift_stairs.pos
               : toF === '2'
               ? hubAnchors.commuterSpots.upper_floor.pos
-              : hubAnchors.commuterSpots.circle_cafe.pos;
+              : toF === '3'
+              ? hubAnchors.commuterSpots.circle_cafe.pos
+              : hubAnchors.commuterSpots.pathshala_lobby.pos;
           const startFaceOut =
-            fromF === 'G' ? hubAnchors.liftCabinG.look : fromF === '2' ? hubAnchors.liftCabin2.look : hubAnchors.liftCabin3.look;
+            fromF === 'G'
+              ? hubAnchors.liftCabinG.look
+              : fromF === '2'
+              ? hubAnchors.liftCabin2.look
+              : fromF === '3'
+              ? hubAnchors.liftCabin3.look
+              : hubAnchors.liftCabin5.look;
 
           if (lt < 1.15) {
             const sub = THREE.MathUtils.smoothstep(lt / 1.15, 0, 1);
@@ -2110,7 +2146,6 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
             }
             sim.liftCabinLocalY = floorYFor('3');
             if (lt < 5.0) {
-              // Step out of lift onto the outside grey mat in front of "The Circle" red logo & gate!
               const u1 = THREE.MathUtils.smoothstep((lt - 4.0) / 1.0, 0, 1);
               commuterMesh.position.lerpVectors(endCabinPos, hubAnchors.liftWaiting3.pos, u1);
               const yaw1 = Math.atan2(
@@ -2130,7 +2165,6 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
               commuterMesh.rotation.y = THREE.MathUtils.damp(commuterMesh.rotation.y, yaw2, 9, delta);
               setCommuterPose(elapsed * 8.2, 0.36, false, false);
             } else if (lt < 7.15) {
-              // Enter The Circle cafe floor empty-handed ready for coffee, carrom & chess!
               const u3 = THREE.MathUtils.smoothstep((lt - 6.0) / 1.15, 0, 1);
               commuterMesh.position.lerpVectors(hubAnchors.circleDoorPass.pos, endExitPos, u3);
               const yaw3 = Math.atan2(
@@ -2144,6 +2178,42 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
               sim.liftCabinLocalY = floorYFor('3');
               commuterMesh.position.copy(endExitPos);
               st.onLiftRideComplete?.('3');
+            }
+          } else if (toPathshala) {
+            // Floor 5 ToguMogu Pathshala full automated guided walkthrough ("video show")!
+            if (!sim.liftArriveChimeFired) {
+              sim.liftArriveChimeFired = true;
+              st.onLiftChime?.('arrive');
+            }
+            sim.liftCabinLocalY = floorYFor('5');
+            if (lt < 5.05) {
+              const u1 = THREE.MathUtils.smoothstep((lt - 4.0) / 1.05, 0, 1);
+              commuterMesh.position.lerpVectors(endCabinPos, hubAnchors.liftWaiting5.pos, u1);
+              const yaw1 = Math.atan2(
+                hubAnchors.liftWaiting5.pos.x - endCabinPos.x,
+                hubAnchors.liftWaiting5.pos.z - endCabinPos.z
+              );
+              commuterMesh.rotation.y = THREE.MathUtils.damp(commuterMesh.rotation.y, yaw1, 9, delta);
+              setCommuterPose(elapsed * 8.0, 0.34, false, false);
+            } else if (lt < 6.45) {
+              const u2 = THREE.MathUtils.smoothstep((lt - 5.05) / 1.4, 0, 1);
+              commuterMesh.position.lerpVectors(hubAnchors.liftWaiting5.pos, hubAnchors.pathshalaDoorPass.pos, u2);
+              const yaw2 = Math.atan2(
+                hubAnchors.pathshalaDoorPass.pos.x - hubAnchors.liftWaiting5.pos.x,
+                hubAnchors.pathshalaDoorPass.pos.z - hubAnchors.liftWaiting5.pos.z
+              );
+              commuterMesh.rotation.y = THREE.MathUtils.damp(commuterMesh.rotation.y, yaw2, 9, delta);
+              setCommuterPose(elapsed * 8.0, 0.34, false, false);
+            } else if (lt < 28.2) {
+              // Keep visitor standing nicely inside Pathshala entrance facing forward during guided camera tour
+              commuterMesh.position.copy(hubAnchors.commuterSpots.pathshala_lobby.pos);
+              commuterMesh.rotation.y = THREE.MathUtils.damp(commuterMesh.rotation.y, -Math.PI * 0.5, 4, delta);
+              setCommuterPose(0, 0, false, false);
+            } else {
+              sim.liftAnimActive = false;
+              sim.liftCabinLocalY = floorYFor('5');
+              commuterMesh.position.copy(endExitPos);
+              st.onLiftRideComplete?.('5');
             }
           } else if (lt < 5.25) {
             if (!sim.liftArriveChimeFired) {
@@ -2163,10 +2233,10 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
             st.onLiftRideComplete?.(toF);
           }
         } else {
-          // Active shopping or exploring Ground Floor / 2nd Floor / 3rd Floor The Circle Cafe
-          const onThirdFloor = zoneToFloor(st.interiorZone) === '3';
-          const showBasket = !onThirdFloor;
-          const desiredCabinY = floorYFor(zoneToFloor(st.interiorZone));
+          // Active shopping or exploring Ground Floor / 2nd Floor / 3rd Floor / 5th Floor Pathshala
+          const currentFloor = zoneToFloor(st.interiorZone);
+          const showBasket = currentFloor !== '3' && currentFloor !== '5';
+          const desiredCabinY = floorYFor(currentFloor);
           sim.liftCabinLocalY = THREE.MathUtils.damp(sim.liftCabinLocalY, desiredCabinY, 3.0, delta);
 
           const spot = hubAnchors.commuterSpots[st.interiorZone];
@@ -2226,31 +2296,47 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
       let targetLiftG = 0;
       let targetLift2 = 0;
       let targetLift3 = 0;
+      let targetLift5 = 0;
       let targetCircleDoor = 0;
+      let targetPathshalaDoor = 0;
       if (sim.liftAnimActive) {
         const lt = sim.liftTimer;
         if (lt < 1.15) {
           if (sim.liftFromFloor === 'G') targetLiftG = 1;
           else if (sim.liftFromFloor === '2') targetLift2 = 1;
-          else targetLift3 = 1;
+          else if (sim.liftFromFloor === '3') targetLift3 = 1;
+          else targetLift5 = 1;
         } else if (lt >= 3.95 && lt < 5.25) {
           if (sim.liftTargetFloor === 'G') targetLiftG = 1;
           else if (sim.liftTargetFloor === '2') targetLift2 = 1;
-          else targetLift3 = 1;
+          else if (sim.liftTargetFloor === '3') targetLift3 = 1;
+          else targetLift5 = 1;
         }
         // Swing open The Circle walnut arched-glass door as visitor steps through from outside lift lobby!
         if (sim.liftTargetFloor === '3' && lt >= 4.75 && lt < 6.45) {
           targetCircleDoor = 1;
         }
+        // Swing open ToguMogu Pathshala floral glass door as visitor enters from Lift 5!
+        if (sim.liftTargetFloor === '5' && lt >= 4.8 && lt < 6.85) {
+          targetPathshalaDoor = 1;
+        }
       }
       sim.liftDoorG = THREE.MathUtils.damp(sim.liftDoorG, targetLiftG, 4.6, delta);
       sim.liftDoor2 = THREE.MathUtils.damp(sim.liftDoor2, targetLift2, 4.6, delta);
       sim.liftDoor3 = THREE.MathUtils.damp(sim.liftDoor3, targetLift3, 4.6, delta);
+      sim.liftDoor5 = THREE.MathUtils.damp(sim.liftDoor5, targetLift5, 4.6, delta);
       sim.circleDoorOpen = THREE.MathUtils.damp(sim.circleDoorOpen, targetCircleDoor, 4.2, delta);
+      sim.pathshalaDoorOpen = THREE.MathUtils.damp(sim.pathshalaDoorOpen, targetPathshalaDoor, 4.2, delta);
       world.togumoguHub.setLiftDoorOpenAmount('G', sim.liftDoorG);
       world.togumoguHub.setLiftDoorOpenAmount('2', sim.liftDoor2);
       world.togumoguHub.setLiftDoorOpenAmount('3', sim.liftDoor3);
+      world.togumoguHub.setLiftDoorOpenAmount('5', sim.liftDoor5);
       world.togumoguHub.setCircleDoorOpenAmount(sim.circleDoorOpen);
+      world.togumoguHub.setPathshalaDoorOpenAmount(sim.pathshalaDoorOpen);
+      const isViewingFloor5 =
+        st.tourPhase === 'interior' &&
+        (st.interiorZone.startsWith('pathshala_') || (sim.liftAnimActive && sim.liftTargetFloor === '5'));
+      world.togumoguHub.setFloor5InteriorView(isViewingFloor5);
       world.togumoguHub.setLiftCabinY(sim.liftCabinLocalY);
 
       // 3. CAMERA CHOREOGRAPHY ACROSS ALL PHASES
@@ -2500,12 +2586,14 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
         currentVehicleMesh.visible = true;
         if (sim.liftAnimActive) {
           const lt = sim.liftTimer;
-          const anchorForFloor = (f: 'G' | '2' | '3') =>
+          const anchorForFloor = (f: 'G' | '2' | '3' | '5') =>
             f === 'G'
               ? hubAnchors.zones.lift_stairs
               : f === '2'
               ? hubAnchors.zones.upper_floor
-              : hubAnchors.circleLobbyCam;
+              : f === '3'
+              ? hubAnchors.circleLobbyCam
+              : hubAnchors.pathshalaLobbyCam;
           const fromAnchor = anchorForFloor(sim.liftFromFloor);
           const toAnchor = anchorForFloor(sim.liftTargetFloor);
           if (lt < 1.85) {
@@ -2516,14 +2604,64 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
             _desiredCamPos.lerpVectors(fromAnchor.pos, toAnchor.pos, rideU);
             _desiredCamLook.lerpVectors(fromAnchor.look, toAnchor.look, rideU);
           } else if (sim.liftTargetFloor === '3' && lt < 5.35) {
-            // Show visitor stepping OFF the lift outside the gate in front of "The Circle" red wall sign!
             _desiredCamPos.copy(hubAnchors.circleLobbyCam.pos);
             _desiredCamLook.copy(hubAnchors.circleLobbyCam.look);
           } else if (sim.liftTargetFloor === '3') {
-            // Smoothly follow visitor INSIDE The Circle cafe as the walnut arched-glass door swings open!
             const inU = THREE.MathUtils.smoothstep((lt - 5.35) / 1.55, 0, 1);
             _desiredCamPos.lerpVectors(hubAnchors.circleLobbyCam.pos, hubAnchors.zones.circle_cafe.pos, inU);
             _desiredCamLook.lerpVectors(hubAnchors.circleLobbyCam.look, hubAnchors.zones.circle_cafe.look, inU);
+          } else if (sim.liftTargetFloor === '5') {
+            // Guided "video show" walkthrough matching exact panoramic layout of Floor 5 ToguMogu Pathshala!
+            if (lt < 5.45) {
+              // 1) Lift 5 lobby, shoe rack & floral ToguMogu PATHSHALA glass entrance door
+              _desiredCamPos.copy(hubAnchors.pathshalaLobbyCam.pos);
+              _desiredCamLook.copy(hubAnchors.pathshalaLobbyCam.look);
+            } else if (lt < 8.2) {
+              // 2) Panorama inside entrance (Image 1!): far-left Office goli, white wall, central bunting corridor & right Glass Classroom
+              const u = THREE.MathUtils.smoothstep((lt - 5.45) / 1.75, 0, 1);
+              _desiredCamPos.lerpVectors(hubAnchors.pathshalaLobbyCam.pos, hubAnchors.pathshalaPanoramaCam.pos, u);
+              _desiredCamLook.lerpVectors(hubAnchors.pathshalaLobbyCam.look, hubAnchors.pathshalaPanoramaCam.look, u);
+            } else if (lt < 10.6) {
+              // 3) Peek LEFT down the narrow white Office corridor (goli)
+              const u = THREE.MathUtils.smoothstep((lt - 8.2) / 1.45, 0, 1);
+              _desiredCamPos.lerpVectors(hubAnchors.pathshalaPanoramaCam.pos, hubAnchors.pathshalaOfficeCam.pos, u);
+              _desiredCamLook.lerpVectors(hubAnchors.pathshalaPanoramaCam.look, hubAnchors.pathshalaOfficeCam.look, u);
+            } else if (lt < 13.6) {
+              // 4) Straight down the Central bunting corridor (Image 2!): white bi-fold door left, beige wall & stool ahead, mint shelf right
+              const u = THREE.MathUtils.smoothstep((lt - 10.6) / 1.65, 0, 1);
+              _desiredCamPos.lerpVectors(hubAnchors.pathshalaOfficeCam.pos, hubAnchors.pathshalaCorridorCam.pos, u);
+              _desiredCamLook.lerpVectors(hubAnchors.pathshalaOfficeCam.look, hubAnchors.pathshalaCorridorCam.look, u);
+            } else if (lt < 16.4) {
+              // 5) Inside Big Yellow & Charcoal Carpet Classroom — West yellow wall, 5x2 cubby shelf, AC, clock & alphabet charts
+              const u = THREE.MathUtils.smoothstep((lt - 13.6) / 1.7, 0, 1);
+              _desiredCamPos.lerpVectors(hubAnchors.pathshalaCorridorCam.pos, hubAnchors.pathshalaYellowCam.pos, u);
+              _desiredCamLook.lerpVectors(hubAnchors.pathshalaCorridorCam.look, hubAnchors.pathshalaYellowCam.look, u);
+            } else if (lt < 19.2) {
+              // 6) Pan inside Yellow Classroom toward balcony sliding glass, pink planters & square grey table w/ 8 chairs
+              const u = THREE.MathUtils.smoothstep((lt - 16.4) / 1.65, 0, 1);
+              _desiredCamPos.lerpVectors(hubAnchors.pathshalaYellowCam.pos, hubAnchors.pathshalaYellowBalconyCam.pos, u);
+              _desiredCamLook.lerpVectors(hubAnchors.pathshalaYellowCam.look, hubAnchors.pathshalaYellowBalconyCam.look, u);
+            } else if (lt < 21.8) {
+              // 7) Right side Glass Classroom 1 (kids art glass, black waiting chairs & petal wooden table)
+              const u = THREE.MathUtils.smoothstep((lt - 19.2) / 1.65, 0, 1);
+              _desiredCamPos.lerpVectors(hubAnchors.pathshalaYellowBalconyCam.pos, hubAnchors.pathshalaGlass1Cam.pos, u);
+              _desiredCamLook.lerpVectors(hubAnchors.pathshalaYellowBalconyCam.look, hubAnchors.pathshalaGlass1Cam.look, u);
+            } else if (lt < 24.4) {
+              // 8) Mint-blue shelf alcove (Image 7!): QR stand, Fresh tissue box, water pitcher & crimson photo pin-board
+              const u = THREE.MathUtils.smoothstep((lt - 21.8) / 1.55, 0, 1);
+              _desiredCamPos.lerpVectors(hubAnchors.pathshalaGlass1Cam.pos, hubAnchors.pathshalaMintShelfCam.pos, u);
+              _desiredCamLook.lerpVectors(hubAnchors.pathshalaGlass1Cam.look, hubAnchors.pathshalaMintShelfCam.look, u);
+            } else if (lt < 26.3) {
+              // 9) Glass Classroom 2
+              const u = THREE.MathUtils.smoothstep((lt - 24.4) / 1.25, 0, 1);
+              _desiredCamPos.lerpVectors(hubAnchors.pathshalaMintShelfCam.pos, hubAnchors.pathshalaGlass2Cam.pos, u);
+              _desiredCamLook.lerpVectors(hubAnchors.pathshalaMintShelfCam.look, hubAnchors.pathshalaGlass2Cam.look, u);
+            } else {
+              // 10) Far RIGHT end -> Washroom (ওয়াশরুম)
+              const u = THREE.MathUtils.smoothstep((lt - 26.3) / 1.25, 0, 1);
+              _desiredCamPos.lerpVectors(hubAnchors.pathshalaGlass2Cam.pos, hubAnchors.pathshalaWashroomCam.pos, u);
+              _desiredCamLook.lerpVectors(hubAnchors.pathshalaGlass2Cam.look, hubAnchors.pathshalaWashroomCam.look, u);
+            }
           } else {
             _desiredCamPos.copy(toAnchor.pos);
             _desiredCamLook.copy(toAnchor.look);
@@ -2571,10 +2709,14 @@ export const DhakaRouteCanvas: React.FC<DhakaRouteCanvasProps> = ({
       _currentCamLook.z = THREE.MathUtils.damp(_currentCamLook.z, _desiredCamLook.z, camLambda, delta);
       camera.lookAt(_currentCamLook);
 
-      // Dynamic speed-rush camera FOV expansion in Game Mode (like Baper Rasta / Dhaka arcade racers!)
+      // Dynamic speed-rush camera FOV expansion in Game Mode + spacious wide-angle architectural FOV inside Floor 5 Pathshala!
       const targetFov =
         st.tourPhase === 'driving' && st.controlMode === 'manual' && st.isGameMode
           ? 56 + THREE.MathUtils.clamp(Math.abs(sim.manualSpeedFactor), 0, 1) * 11
+          : isViewingFloor5
+          ? camera.aspect < 1
+            ? 86
+            : 82
           : 55;
       if (Math.abs(camera.fov - targetFov) > 0.08) {
         camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 5.5, delta);
